@@ -4,8 +4,8 @@ import CheckoutClient from '@/components/CheckoutClient';
 import { baseMetadata } from '@/lib/site.mjs';
 
 export const metadata: Metadata = baseMetadata({
-  title: 'Demo Checkout',
-  description: 'A complete static checkout preview for contact, shipping, delivery, review, and order confirmation.',
+  title: 'Checkout',
+  description: 'Review contact, shipping, delivery, and order details in the static AURELIA LABS checkout.',
   path: '/checkout'
 }) as Metadata;
 

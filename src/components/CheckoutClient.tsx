@@ -94,9 +94,9 @@ export default function CheckoutClient() {
     }
     setLoading(true);
     window.setTimeout(() => {
-      const demoOrder = buildDemoOrder(lines, contact);
-      window.localStorage.setItem(DEMO_ORDER_STORAGE_KEY, JSON.stringify(demoOrder));
-      setOrder(demoOrder);
+      const orderReview = buildDemoOrder(lines, contact);
+      window.localStorage.setItem(DEMO_ORDER_STORAGE_KEY, JSON.stringify(orderReview));
+      setOrder(orderReview);
       setLoading(false);
     }, 520);
   }
@@ -104,23 +104,24 @@ export default function CheckoutClient() {
   if (order) {
     return (
       <section className="checkout-success commerce-panel">
-        <span className="contract-label">Demo confirmation</span>
+        <span className="contract-label">Order review saved</span>
         <h1>Order received.</h1>
-        <p>No payment was collected and no real order was created. This confirmation demonstrates the live commerce handoff state.</p>
+        <p>No payment is collected from this static storefront. Your order review is saved in this browser only.</p>
         <div className="success-number">
           <Check size={24} />
           <strong>{order.orderNumber}</strong>
         </div>
         <div className="checkout-summary-grid">
-          <article><span>Email</span><strong>{order.email || 'demo customer'}</strong></article>
+          <article><span>Email</span><strong>{order.email || 'customer'}</strong></article>
           <article><span>Total</span><strong>{formatPrice(order.totals.total)}</strong></article>
-          <article><span>Status</span><strong>Demo saved locally</strong></article>
+          <article><span>Status</span><strong>Saved in this browser</strong></article>
         </div>
         <div className="checkout-actions">
-          <a className="primary" href="/account">View account demo</a>
+          <a className="primary" href="/orders">Look up order</a>
+          <a className="secondary" href="/account">View account</a>
           <a className="secondary" href="/policies/shipping">Shipping policy</a>
-          <a className="secondary" href="/policies/returns">Start return support</a>
-          <a className="secondary" href="/policies/contact">Contact support</a>
+          <a className="secondary" href="/returns">Start return support</a>
+          <a className="secondary" href="/contact">Contact support</a>
         </div>
       </section>
     );
@@ -130,8 +131,8 @@ export default function CheckoutClient() {
     <section className="checkout-flow">
       <div className="checkout-main commerce-panel">
         <span className="contract-label">Checkout</span>
-        <h1>Secure checkout preview</h1>
-        <p>Contact, delivery, review, and confirmation are interactive. Payment is disabled for this static preview.</p>
+        <h1>Checkout</h1>
+        <p>Contact, delivery, review, and confirmation are interactive. Payment is unavailable while this storefront remains static.</p>
 
         <div className="checkout-steps" aria-label="Checkout steps">
           {steps.map((label, index) => (
@@ -151,7 +152,7 @@ export default function CheckoutClient() {
           <div className="checkout-empty">
             <PackageCheck size={26} />
           <strong>Your cart is ready for a first formula.</strong>
-            <p>Add a product before continuing through the demo checkout.</p>
+            <p>Add a product before continuing through checkout.</p>
           <a className="primary" href="/#shop">Shop the edit</a>
           </div>
         ) : null}
@@ -162,7 +163,7 @@ export default function CheckoutClient() {
               <label>Email<input value={contact.email} onChange={(event) => updateContact('email', event.target.value)} placeholder="customer@example.com" aria-invalid={Boolean(errors.email)} /></label>
               <label>First name<input value={contact.firstName} onChange={(event) => updateContact('firstName', event.target.value)} placeholder="Ari" aria-invalid={Boolean(errors.firstName)} /></label>
               <label>Last name<input value={contact.lastName} onChange={(event) => updateContact('lastName', event.target.value)} placeholder="Stone" aria-invalid={Boolean(errors.lastName)} /></label>
-          <label>Address<input value={contact.address1} onChange={(event) => updateContact('address1', event.target.value)} placeholder="100 Demo Commerce Way" aria-invalid={Boolean(errors.address1)} /></label>
+          <label>Address<input value={contact.address1} onChange={(event) => updateContact('address1', event.target.value)} placeholder="100 Aurelia Way" aria-invalid={Boolean(errors.address1)} /></label>
               <label>City<input value={contact.city} onChange={(event) => updateContact('city', event.target.value)} placeholder="Los Angeles" aria-invalid={Boolean(errors.city)} /></label>
               <label>State<input value={contact.region} onChange={(event) => updateContact('region', event.target.value.toUpperCase())} maxLength={2} aria-invalid={Boolean(errors.region)} /></label>
               <label>ZIP<input value={contact.postalCode} onChange={(event) => updateContact('postalCode', event.target.value)} placeholder="90001" aria-invalid={Boolean(errors.postalCode)} /></label>
@@ -202,14 +203,14 @@ export default function CheckoutClient() {
               <div className="demo-payment-lock">
                 <LockKeyhole size={22} />
                 <div>
-                  <strong>Payment disabled for static demo</strong>
-                  <p>This prototype stops before payment; order review remains available for flow testing.</p>
+                  <strong>Payment unavailable on the static storefront</strong>
+                  <p>Review the order details below. Live checkout will hand off to secure payment before real orders are enabled.</p>
                 </div>
               </div>
               <div className="review-details">
                 <article><span>Contact</span><strong>{contact.email}</strong></article>
                 <article><span>Ship to</span><strong>{contact.address1}, {contact.city}, {contact.region} {contact.postalCode}</strong></article>
-                <article><span>Delivery</span><strong>{contact.delivery === 'expedited' ? 'Expedited preview' : 'Standard preview'}</strong></article>
+                <article><span>Delivery</span><strong>{contact.delivery === 'expedited' ? 'Expedited' : 'Standard'}</strong></article>
               </div>
             </div>
           ) : null}
@@ -221,10 +222,17 @@ export default function CheckoutClient() {
             <button type="button" className="primary" onClick={nextStep} disabled={!lines.length}>Continue <ChevronRight size={16} /></button>
           ) : (
             <button type="button" className="primary" onClick={placeOrder} disabled={!lines.length || loading}>
-              {loading ? 'Saving demo order...' : 'Place demo order'} <CreditCard size={16} />
+              {loading ? 'Saving order review...' : 'Save order review'} <CreditCard size={16} />
             </button>
           )}
         </div>
+        <nav className="checkout-support-links" aria-label="Checkout support">
+          <a href="/orders">Order lookup</a>
+          <a href="/policies/shipping">Shipping</a>
+          <a href="/policies/returns">Returns</a>
+          <a href="/policies/privacy">Privacy</a>
+          <a href="/policies/terms">Terms</a>
+        </nav>
       </div>
 
       <aside className="checkout-sidebar commerce-panel">

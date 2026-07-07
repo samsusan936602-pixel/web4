@@ -474,7 +474,7 @@ function CartDrawer({ open, lines, onClose, onRemove, onUpdate, onAddProduct }: 
         <div><span>Tax estimate</span><strong>{formatPrice(totals.tax)}</strong></div>
       </div>
       <a href="/checkout" className="primary wide">Continue to checkout</a>
-      <p className="cart-note">Demo checkout collects no payment and creates no order.</p>
+      <p className="cart-note">Static checkout collects no payment and creates no real order.</p>
     </aside>
   );
 }

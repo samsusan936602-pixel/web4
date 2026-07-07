@@ -17,6 +17,7 @@ import {
   validateAdverseEventDraft,
   validateCheckoutContact,
   validateDemoAccountForm,
+  validateOrderLookupDraft,
   validateReturnRequestDraft
 } from '../../src/lib/demo-storefront.mjs';
 import {
@@ -50,7 +51,15 @@ test('checkout contact validation rejects missing email and incomplete address',
   assert.deepEqual(result.errors.address1, 'Street address is required.');
 });
 
-test('demo session and order use safe local-storage keys and no raw password persistence', () => {
+test('order lookup validates email and order number for browser-only order history', () => {
+  assert.deepEqual(validateOrderLookupDraft({ orderNumber: '', email: 'bad' }).errors, {
+    orderNumber: 'Order number is required.',
+    email: 'Enter a valid email address.'
+  });
+  assert.equal(validateOrderLookupDraft({ orderNumber: 'AL-DEMO-2026-1001', email: 'customer@example.com' }).ok, true);
+});
+
+test('browser session and order review use safe local-storage keys and no raw password persistence', () => {
   const session = buildDemoSession({ email: 'CUSTOMER@EXAMPLE.COM', firstName: 'Ari', lastName: 'Stone', password: 'secret' });
   const order = buildDemoOrder([{ title: 'Quiet Gel Cleanser', quantity: 1, unitPrice: 28 }], { email: 'customer@example.com' });
 
@@ -58,7 +67,8 @@ test('demo session and order use safe local-storage keys and no raw password per
   assert.equal(DEMO_ORDER_STORAGE_KEY, 'aurelia-labs-demo-order-v1');
   assert.equal(session.email, 'customer@example.com');
   assert.equal(Object.hasOwn(session, 'password'), false);
-  assert.match(order.orderNumber, /^AL-DEMO-/);
+  assert.match(order.orderNumber, /^AL-\d{4}-/);
+  assert.equal(order.status, 'browser_order_review');
   assert.equal(order.lines[0].title, 'Quiet Gel Cleanser');
 });
 
@@ -110,10 +120,10 @@ test('return request draft stays local and requires an order plus reason', () =>
   const draft = buildReturnRequestDraft({ orderNumber: 'AL-DEMO-2026-1001', reason: 'Unopened item', email: 'Care@Example.com' });
 
   assert.equal(invalid.ok, false);
-  assert.equal(invalid.errors.orderNumber, 'Demo order number is required.');
+  assert.equal(invalid.errors.orderNumber, 'Order number is required.');
   assert.equal(invalid.errors.reason, 'Return reason is required.');
   assert.equal(invalid.errors.email, 'Enter a valid email address.');
-  assert.equal(draft.status, 'local_demo_only');
+  assert.equal(draft.status, 'browser_only');
   assert.equal(draft.payload.email, 'care@example.com');
   assert.equal(draft.payload.backendRequired, true);
 });

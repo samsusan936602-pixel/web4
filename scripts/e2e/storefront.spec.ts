@@ -26,7 +26,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   })).toBe(true);
 }
 
-test('homepage cart to demo checkout confirmation journey works', async ({ page }) => {
+test('homepage cart to static checkout confirmation and order lookup journey works', async ({ page }) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Add to cart' }).first().click();
@@ -41,7 +41,7 @@ test('homepage cart to demo checkout confirmation journey works', async ({ page 
   await page.getByRole('textbox', { name: 'Email' }).fill('customer@example.com');
   await page.getByRole('textbox', { name: 'First name' }).fill('Ari');
   await page.getByRole('textbox', { name: 'Last name' }).fill('Stone');
-  await page.getByRole('textbox', { name: 'Address' }).fill('100 Demo Commerce Way');
+  await page.getByRole('textbox', { name: 'Address' }).fill('100 Aurelia Way');
   await page.getByRole('textbox', { name: 'City' }).fill('Los Angeles');
   await page.getByRole('textbox', { name: 'ZIP' }).fill('90001');
   await page.getByRole('textbox', { name: 'Promo code' }).fill('AURELIA10');
@@ -52,10 +52,19 @@ test('homepage cart to demo checkout confirmation journey works', async ({ page 
   await page.getByText('Expedited').click();
   await page.getByRole('button', { name: /continue/i }).click();
   await expect(page.getByText(/payment disabled/i)).toBeVisible();
-  await page.getByRole('button', { name: /place demo order/i }).click();
+  await page.getByRole('button', { name: /save order review/i }).click();
 
   await expect(page.getByRole('heading', { name: /order received/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /contact support/i })).toBeVisible();
+  const savedOrder = await page.evaluate(() => JSON.parse(window.localStorage.getItem('aurelia-labs-demo-order-v1') || 'null'));
+  expect(savedOrder.orderNumber).toMatch(/^AL-\d{4}-/);
+
+  await page.goto('/orders');
+  await page.getByRole('textbox', { name: /order number/i }).fill(savedOrder.orderNumber);
+  await page.getByRole('textbox', { name: 'Email' }).fill(savedOrder.email);
+  await page.getByRole('button', { name: /look up order/i }).click();
+  await expect(page.getByText(/order review found in this browser/i)).toBeVisible();
+  await expect(page.getByText(savedOrder.orderNumber)).toBeVisible();
 });
 
 test('account register recovery privacy request and logout flows work', async ({ page }) => {

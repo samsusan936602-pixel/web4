@@ -100,6 +100,13 @@ export function validateCheckoutContact(input = {}) {
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
+export function validateOrderLookupDraft(payload = {}) {
+  const errors = {};
+  if (!clean(payload.orderNumber)) errors.orderNumber = 'Order number is required.';
+  if (!EMAIL_PATTERN.test(normalizeEmail(payload.email))) errors.email = 'Enter a valid email address.';
+  return { ok: Object.keys(errors).length === 0, errors };
+}
+
 export function validateDemoAccountForm(mode, input = {}) {
   const errors = {};
   const normalizedMode = ['login', 'register', 'recovery'].includes(mode) ? mode : 'login';
@@ -134,14 +141,14 @@ export function buildDemoOrder(lines = [], contact = {}) {
   })) : [];
   const totals = calculateCheckoutTotals(safeLines, { region: contact.region, promoCode: contact.promoCode });
   return {
-    id: `demo-order-${Date.now()}`,
-    orderNumber: `AL-DEMO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
-    status: 'demo_confirmation',
+    id: `browser-order-${Date.now()}`,
+    orderNumber: `AL-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+    status: 'browser_order_review',
     email: normalizeEmail(contact.email),
     lines: safeLines,
     totals,
     createdAt: new Date().toISOString(),
-    message: 'Demo order saved locally. No payment was collected and no order was created.'
+    message: 'Order review saved in this browser. No payment was collected and no real order was created.'
   };
 }
 
@@ -193,7 +200,7 @@ export function validateAdverseEventDraft(input = {}) {
 
 export function validateReturnRequestDraft(input = {}) {
   const errors = {};
-  if (!clean(input.orderNumber)) errors.orderNumber = 'Demo order number is required.';
+  if (!clean(input.orderNumber)) errors.orderNumber = 'Order number is required.';
   if (!clean(input.reason)) errors.reason = 'Return reason is required.';
   if (!EMAIL_PATTERN.test(normalizeEmail(input.email))) errors.email = 'Enter a valid email address.';
   return { ok: Object.keys(errors).length === 0, errors };
@@ -201,7 +208,7 @@ export function validateReturnRequestDraft(input = {}) {
 
 export function buildReturnRequestDraft(input = {}) {
   return {
-    status: 'local_demo_only',
+    status: 'browser_only',
     endpoint: '/api/account/returns',
     method: 'POST',
     payload: {
