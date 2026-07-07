@@ -128,6 +128,25 @@ test('public structured product data excludes internal source audit fields and U
   assert.equal(publicProduct.sku, products[0].variants[0].sku);
 });
 
+test('product structured data is complete for static commerce and avoids private or banned terms', () => {
+  const publicProduct = publicProductForStructuredData(products[0]);
+  const serialized = JSON.stringify(publicProduct).toLowerCase();
+
+  assert.ok(publicProduct.name);
+  assert.ok(publicProduct.image.length >= 2);
+  assert.ok(publicProduct.brand.name);
+  assert.ok(publicProduct.sku);
+  assert.ok(publicProduct.offers.length > 0);
+  assert.ok(publicProduct.offers.every((offer) => offer['@type'] === 'Offer' && offer.price && offer.priceCurrency && offer.availability));
+
+  for (const field of publicAuditFields) {
+    assert.equal(serialized.includes(field.toLowerCase()), false, `structured data should not include ${field}`);
+  }
+  for (const term of ['supplier', 'sourcepageurl', 'sourcedomain', 'candidateStatus'.toLowerCase(), 'reviewNote'.toLowerCase(), 'medical', 'cure', 'heal', 'spf', 'sunscreen', 'acne treatment', 'eczema treatment']) {
+    assert.equal(serialized.includes(term), false, `structured data should not include ${term}`);
+  }
+});
+
 test('structured product data uses real product vendor when present', () => {
   const publicProduct = publicProductForStructuredData({
     ...products[0],
