@@ -31,6 +31,7 @@ test('homepage cart to static checkout confirmation and order lookup journey wor
 
   await page.getByRole('button', { name: 'Add to cart' }).first().click();
   await expect(page.getByRole('complementary').filter({ hasText: 'Your routine' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem('aurelia-labs-cart-v1') || '[]').length)).toBeGreaterThan(0);
   await page.getByPlaceholder('Promo code').fill('AURELIA10');
   await page.locator('.cart-tools button').click({ force: true });
   await expect(page.getByText(/discount applied/i)).toBeVisible();

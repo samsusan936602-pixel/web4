@@ -4403,6 +4403,8 @@ body {
   }
 
   .checkout-form-grid,
+  .account-form,
+  .policy-form-grid,
   .checkout-summary-grid,
   .review-details,
   .total-table,
@@ -4411,6 +4413,8 @@ body {
   }
 
   .checkout-form-grid label,
+  .account-form label,
+  .policy-form-grid label,
   .commerce-form label {
     display: grid;
     gap: 7px;
@@ -4418,6 +4422,12 @@ body {
   }
 
   .checkout-form-grid input,
+  .account-form input,
+  .account-form textarea,
+  .account-form select,
+  .policy-form-grid input,
+  .policy-form-grid textarea,
+  .policy-form-grid select,
   .commerce-form input,
   .commerce-form textarea,
   .commerce-form select {

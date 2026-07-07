@@ -10,6 +10,7 @@
     "test": "node --test scripts/tests/*.test.mjs",
     "test:storefront": "node --test scripts/tests/*.test.mjs",
     "test:launch": "node --test scripts/tests/launch-readiness.test.mjs",
+    "scan:build": "node scripts/scan-build-output.mjs",
     "test:e2e": "node scripts/run-e2e.mjs"
   },
   "dependencies": {
