@@ -89,7 +89,7 @@ export function buildShopifyCustomerAccountContract(scope = 'profile') {
         '/.well-known/customer-account-api'
       ],
       tokenStorage: 'server_only',
-      frontendDemoState: 'localStorage_only',
+      frontendState: 'browser_only',
       allowedData: ['profile', 'orders', 'addresses', 'returns']
     }
   };

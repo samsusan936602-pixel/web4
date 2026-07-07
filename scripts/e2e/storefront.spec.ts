@@ -92,19 +92,19 @@ test('account register recovery privacy request and logout flows work', async ({
 test('privacy center and adverse event intake expose validation and local success states', async ({ page }) => {
   await page.goto('/policies/privacy');
   await page.getByLabel(/global privacy control/i).check();
-  await page.getByRole('button', { name: /save demo privacy choices/i }).click({ force: true });
+  await page.getByRole('button', { name: /save privacy choices/i }).click({ force: true });
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('aurelia-labs-privacy-consent-v1'))).toContain('gpcSignal');
 
-  await page.goto('/policies/adverse-event-reporting');
-  await page.getByRole('button', { name: /save demo report/i }).click();
+  await page.goto('/policies/product-issue-reporting');
+  await page.getByRole('button', { name: /save product issue report/i }).click();
   await expect(page.getByText(/lot code is required/i)).toBeVisible();
   await page.getByLabel('Lot code').fill('LOT-2026-A');
   await page.getByLabel('Date used').fill('2026-07-06');
   await page.getByLabel('Email').fill('care@example.com');
   await page.getByLabel('Description').fill('Customer reported redness after first cosmetic use.');
   await page.getByLabel(/privacy notice/i).check();
-  await page.getByRole('button', { name: /save demo report/i }).click();
-  await expect(page.getByText(/demo report saved locally/i)).toBeVisible();
+  await page.getByRole('button', { name: /save product issue report/i }).click();
+  await expect(page.getByText(/product issue report saved in this browser/i)).toBeVisible();
 });
 
 test('enhanced homepage filters and routine builder update the local storefront state', async ({ page }) => {

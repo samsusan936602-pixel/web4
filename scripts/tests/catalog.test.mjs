@@ -21,12 +21,15 @@ const requiredPolicySlugs = [
   'accessibility',
   'california-privacy',
   'do-not-sell-share',
+  'cookie-policy',
+  'contact',
+  'order-cancellations',
+  'marketing-communications',
   'prop-65',
   'ingredient-standards',
-  'image-licenses',
-  'claims-testing',
-  'adverse-event-reporting',
-  'contact'
+  'claims-substantiation',
+  'product-issue-reporting',
+  'intellectual-property'
 ];
 const publicAuditFields = ['sourceUrl', 'sourcePageUrl', 'sourceDomain', 'licenseStatus', 'ingestedAt', 'imageHash', 'qualityScore', 'audit', 'candidateStatus', 'reviewNote'];
 

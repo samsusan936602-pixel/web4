@@ -40,9 +40,9 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
             <p>{policy.summary}</p>
           </div>
           <aside className="policy-summary-card">
-            <span>Policy snapshot</span>
+            <span>At a glance</span>
             <strong>{policy.sections.length} sections</strong>
-            <p>Static preview content. Final legal review is required before live sale.</p>
+            <p>Review the current storefront policy sections below. Final legal review is required before real commerce is enabled.</p>
           </aside>
         </div>
         <div className="policy-meta">{policy.meta.map((item: string) => <span key={item}>{item}</span>)}</div>
@@ -55,8 +55,8 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
         </aside>
         <div className="policy-content">
           <div className="policy-support-note">
-            <strong>Compliance note</strong>
-            <p>This page is intentionally visible in the static storefront so legal, support, and backend teams can review requirements early.</p>
+            <strong>Need help?</strong>
+            <p>Use the action center or contact page for browser-only requests while the storefront remains static. No form on this page transmits personal information.</p>
           </div>
           <div className="policy-sections">
             {policy.sections.map((section: { heading: string; body: string; items?: string[] }) => (

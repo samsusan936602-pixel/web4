@@ -877,7 +877,7 @@ export default function StorefrontClient() {
             <p>Privacy, accessibility, product issue intake, ingredient standards, and support paths stay close without crowding the shopping experience.</p>
           </div>
           <div className="policy-link-grid">
-            {['privacy', 'claims-testing', 'image-licenses', 'adverse-event-reporting'].map((slug) => (
+            {['privacy', 'claims-substantiation', 'intellectual-property', 'product-issue-reporting'].map((slug) => (
               <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>
             ))}
           </div>
@@ -908,17 +908,17 @@ export default function StorefrontClient() {
           </div>
           <div>
             <h3>Support</h3>
-            {['shipping', 'returns', 'contact', 'adverse-event-reporting'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
+            {['shipping', 'returns', 'contact', 'product-issue-reporting'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
           </div>
           <div>
             <h3>Learn</h3>
             <a href="/guides">Guides</a>
             <a href="/ingredients">Ingredient glossary</a>
-            {['ingredient-standards', 'claims-testing', 'image-licenses', 'accessibility'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
+            {['ingredient-standards', 'claims-substantiation', 'intellectual-property', 'accessibility'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
           </div>
           <div>
             <h3>Legal</h3>
-            {['privacy', 'terms', 'california-privacy', 'do-not-sell-share', 'prop-65'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
+            {['privacy', 'terms', 'cookie-policy', 'california-privacy', 'do-not-sell-share', 'prop-65'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
           </div>
         </div>
         <div className="legal-row">
