@@ -1,0 +1,9 @@
+.next/
+node_modules/
+out/
+tmp/
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+.superpowers/

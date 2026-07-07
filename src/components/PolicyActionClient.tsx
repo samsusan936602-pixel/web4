@@ -1,0 +1,152 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Check, ShieldCheck, Siren } from 'lucide-react';
+import { products } from '@/lib/catalog.mjs';
+import {
+  DEMO_ADVERSE_EVENT_STORAGE_KEY,
+  buildAdverseEventDraft,
+  buildPrivacyPreferenceDraft,
+  validateAdverseEventDraft
+} from '@/lib/demo-storefront.mjs';
+import { PRIVACY_STORAGE_KEY } from '@/lib/storefront-commerce.mjs';
+import { buildShopifyPrivacyContract } from '@/lib/shopify-contracts.mjs';
+
+export default function PolicyActionClient({ slug }: { slug: string }) {
+  if (['privacy', 'california-privacy', 'do-not-sell-share'].includes(slug)) return <PrivacyCenter />;
+  if (slug === 'adverse-event-reporting') return <AdverseEventForm />;
+  if (slug === 'returns') return <ReturnPreview />;
+  if (slug === 'contact') return <ContactPreview />;
+  return null;
+}
+
+function PrivacyCenter() {
+  const [prefs, setPrefs] = useState({ analytics: true, marketing: false, preferences: true, saleOptOut: false, gpcSignal: false });
+  const [saved, setSaved] = useState(false);
+  const draft = buildPrivacyPreferenceDraft(prefs);
+  const shopifyDraft = buildShopifyPrivacyContract(prefs);
+
+  useEffect(() => {
+    const savedPrefs = JSON.parse(window.localStorage.getItem(PRIVACY_STORAGE_KEY) || 'null');
+    if (savedPrefs) setPrefs((current) => ({ ...current, ...savedPrefs }));
+  }, []);
+
+  function savePrefs() {
+    window.localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(prefs));
+    setSaved(true);
+  }
+
+  return (
+    <section className="policy-action-panel">
+      <div>
+        <ShieldCheck size={22} />
+        <h2>Privacy preference center</h2>
+        <p>Demo preferences stay in the browser. Live consent should sync with the Customer Privacy API and backend consent records.</p>
+      </div>
+      <div className="preference-grid">
+        {[
+          ['analytics', 'Analytics'],
+          ['marketing', 'Marketing'],
+          ['preferences', 'Preferences'],
+          ['saleOptOut', 'Do not sell/share'],
+          ['gpcSignal', 'Global Privacy Control signal']
+        ].map(([key, label]) => (
+          <label key={key}>
+            <input type="checkbox" checked={Boolean(prefs[key as keyof typeof prefs])} onChange={(event) => setPrefs((current) => ({ ...current, [key]: event.target.checked }))} />
+            {label}
+          </label>
+        ))}
+      </div>
+      <code>{draft.endpoint} / {shopifyDraft.loadingPattern}</code>
+      {prefs.gpcSignal ? <p className="form-success">GPC placeholder active. Do Not Sell/Share is represented in the local demo consent payload.</p> : null}
+      <button type="button" className="primary" onClick={savePrefs}>Save demo privacy choices</button>
+      {saved ? <p className="form-success"><Check size={15} /> Privacy choices saved for this demo session.</p> : null}
+    </section>
+  );
+}
+
+function AdverseEventForm() {
+  const [draft, setDraft] = useState({
+    productSku: products[0].variants[0].sku,
+    productName: products[0].title,
+    lotCode: '',
+    dateUsed: '',
+    email: '',
+    description: '',
+    privacyNoticeAccepted: false
+  });
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const report = buildAdverseEventDraft(draft);
+
+  function update(key: keyof typeof draft, value: string | boolean) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function save() {
+    const validation = validateAdverseEventDraft(draft);
+    if (!validation.ok) {
+      setErrors(validation.errors as unknown as Record<string, string>);
+      setMessage('');
+      return;
+    }
+    window.localStorage.setItem(DEMO_ADVERSE_EVENT_STORAGE_KEY, JSON.stringify(report));
+    setErrors({});
+    setMessage('Demo report saved locally. Live reporting requires secure support intake and compliance review.');
+  }
+
+  return (
+    <section className="policy-action-panel adverse-panel">
+      <div>
+        <Siren size={22} />
+        <h2>Adverse event intake preview</h2>
+        <p>Collects the information support and compliance teams need before secure backend routing.</p>
+      </div>
+      <div className="policy-form-grid">
+        <label>Product
+          <select value={draft.productSku} onChange={(event) => {
+            const product = products.find((item) => item.variants.some((variant) => variant.sku === event.target.value)) || products[0];
+            update('productSku', event.target.value);
+            update('productName', product.title);
+          }}>
+            {products.map((product) => <option key={product.id} value={product.variants[0].sku}>{product.title}</option>)}
+          </select>
+        </label>
+        <label>Lot code<input value={draft.lotCode} onChange={(event) => update('lotCode', event.target.value)} placeholder="LOT-2026-A" /></label>
+        <label>Date used<input type="date" value={draft.dateUsed} onChange={(event) => update('dateUsed', event.target.value)} /></label>
+        <label>Email<input value={draft.email} onChange={(event) => update('email', event.target.value)} placeholder="care@example.com" /></label>
+        <label className="wide-field">Description<textarea value={draft.description} onChange={(event) => update('description', event.target.value)} placeholder="Describe what happened and when." /></label>
+        <label className="checkbox-row wide-field"><input type="checkbox" checked={draft.privacyNoticeAccepted} onChange={(event) => update('privacyNoticeAccepted', event.target.checked)} /> I reviewed the privacy notice for this demo intake.</label>
+      </div>
+      {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
+      <button type="button" className="primary" onClick={save}>Save demo report</button>
+      {message ? <p className="form-success">{message}</p> : null}
+    </section>
+  );
+}
+
+function ReturnPreview() {
+  return (
+    <section className="policy-action-panel">
+      <h2>Return request preview</h2>
+      <p>Real return eligibility depends on hygiene review, order status, and support approval. This static storefront routes customers to account order history first.</p>
+      <a className="primary" href="/account">Open account demo</a>
+    </section>
+  );
+}
+
+function ContactPreview() {
+  const [sent, setSent] = useState(false);
+  return (
+    <section className="policy-action-panel">
+      <h2>Contact support preview</h2>
+      <div className="policy-form-grid">
+        <label>Email<input placeholder="customer@example.com" /></label>
+        <label>Topic<select><option>Product question</option><option>Order support</option><option>Compliance request</option></select></label>
+        <label className="wide-field">Message<textarea placeholder="Tell us what you need help with." /></label>
+      </div>
+      <button type="button" className="primary" onClick={() => setSent(true)}>Save support preview</button>
+      {sent ? <p className="form-success">Support preview saved locally. Live support requires backend routing.</p> : null}
+    </section>
+  );
+}
