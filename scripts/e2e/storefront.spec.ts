@@ -67,16 +67,17 @@ test('account register recovery privacy request and logout flows work', async ({
   await page.getByLabel('Last name').fill('Customer');
   await page.getByRole('textbox', { name: 'Email' }).fill('new@example.com');
   await page.getByLabel('Password').fill('12345678');
-  await page.getByRole('button', { name: /create demo account/i }).click();
+  await page.getByRole('button', { name: /create account/i }).click();
   await expect(page.getByRole('heading', { name: /hello, new/i })).toBeVisible();
-  await page.getByRole('button', { name: /queue access\/delete demo/i }).click();
-  await expect(page.getByText(/queued locally/i)).toBeVisible();
+  await expect(page.getByText(/account saved in this browser/i)).toBeVisible();
+  await page.getByRole('button', { name: /save access\/delete request/i }).click();
+  await expect(page.getByText(/browser-only privacy request saved/i)).toBeVisible();
   await page.getByRole('button', { name: /log out/i }).click();
 
   await page.getByRole('button', { name: 'recovery' }).click();
   await page.getByRole('textbox', { name: 'Email' }).fill('new@example.com');
-  await page.getByRole('button', { name: /send magic code preview/i }).click();
-  await expect(page.getByText(/magic code preview sent/i)).toBeVisible();
+  await page.getByRole('button', { name: /prepare recovery email/i }).click();
+  await expect(page.getByText(/recovery instructions prepared/i)).toBeVisible();
 });
 
 test('privacy center and adverse event intake expose validation and local success states', async ({ page }) => {

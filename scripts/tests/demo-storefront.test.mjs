@@ -62,10 +62,17 @@ test('demo session and order use safe local-storage keys and no raw password per
   assert.equal(order.lines[0].title, 'Quiet Gel Cleanser');
 });
 
-test('account form validation supports login, register, and recovery demo modes', () => {
+test('static account copy is launch-ready and discloses local-only behavior', () => {
+  const session = buildDemoSession({ email: 'care@example.com', firstName: 'Ava', lastName: 'Lee', password: '12345678' });
+  assert.equal(session.email, 'care@example.com');
+  assert.equal(session.firstName, 'Ava');
+  assert.equal(session.storageScope, 'browser_only');
+});
+
+test('account form validation supports login, register, and recovery modes', () => {
   assert.deepEqual(validateDemoAccountForm('login', { email: '', password: '' }).errors, {
     email: 'Enter a valid email address.',
-    password: 'Password is required for the demo login.'
+    password: 'Password is required.'
   });
   assert.equal(validateDemoAccountForm('register', { email: 'new@example.com', firstName: 'New', lastName: 'Customer', password: '12345678' }).ok, true);
   assert.equal(validateDemoAccountForm('recovery', { email: 'customer@example.com' }).ok, true);

@@ -4,8 +4,8 @@ import SubpageHeader from '@/components/SubpageHeader';
 import { baseMetadata } from '@/lib/site.mjs';
 
 export const metadata: Metadata = baseMetadata({
-  title: 'Demo Account',
-  description: 'A static customer portal preview for login, orders, addresses, returns, wishlist, and privacy requests.',
+  title: 'Account',
+  description: 'Sign in, create an account, review saved products, addresses, orders, returns, and privacy requests for the static AURELIA LABS storefront.',
   path: '/account'
 }) as Metadata;
 

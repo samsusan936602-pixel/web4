@@ -104,22 +104,23 @@ export function validateDemoAccountForm(mode, input = {}) {
   const errors = {};
   const normalizedMode = ['login', 'register', 'recovery'].includes(mode) ? mode : 'login';
   if (!EMAIL_PATTERN.test(normalizeEmail(input.email))) errors.email = 'Enter a valid email address.';
-  if (normalizedMode === 'login' && !clean(input.password)) errors.password = 'Password is required for the demo login.';
+  if (normalizedMode === 'login' && !clean(input.password)) errors.password = 'Password is required.';
   if (normalizedMode === 'register') {
     if (!clean(input.firstName)) errors.firstName = 'First name is required.';
     if (!clean(input.lastName)) errors.lastName = 'Last name is required.';
-    if (clean(input.password).length < 8) errors.password = 'Use at least 8 characters for the demo password.';
+    if (clean(input.password).length < 8) errors.password = 'Use at least 8 characters.';
   }
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
 export function buildDemoSession(input = {}) {
   return {
-    id: 'demo-customer',
+    id: 'browser-customer',
     email: normalizeEmail(input.email),
     firstName: clean(input.firstName) || 'Aurelia',
     lastName: clean(input.lastName) || 'Customer',
-    status: 'authenticated_demo',
+    status: 'signed_in_browser',
+    storageScope: 'browser_only',
     marketingOptIn: Boolean(input.marketingOptIn),
     createdAt: new Date().toISOString()
   };
