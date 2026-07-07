@@ -167,6 +167,18 @@ export function getSearchFallbackProducts(query = '', catalog = products, limit 
     .map(publicDiscoveryProduct);
 }
 
+export function normalizePrivacyConsent(input = {}, environment = {}) {
+  const gpcSignal = Boolean(environment.globalPrivacyControl || input.gpcSignal);
+  return {
+    analytics: input.analytics !== false,
+    marketing: gpcSignal ? false : Boolean(input.marketing),
+    preferences: input.preferences !== false,
+    saleOptOut: gpcSignal ? true : Boolean(input.saleOptOut),
+    gpcSignal,
+    savedAt: input.savedAt || new Date().toISOString()
+  };
+}
+
 export function mergeCartLine(lines, nextLine) {
   const found = lines.find((line) => line.variantId === nextLine.variantId);
   if (!found) return [...lines, nextLine];

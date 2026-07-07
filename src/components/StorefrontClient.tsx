@@ -41,6 +41,7 @@ import {
   filterProducts,
   getSearchFallbackProducts,
   mergeCartLine,
+  normalizePrivacyConsent,
   parseFilterState,
   searchProducts,
   serializeFilterState,
@@ -67,7 +68,7 @@ const sortOptions = [
 type CartLine = ReturnType<typeof buildCartLine>;
 type Product = typeof products[number];
 type FilterState = ReturnType<typeof parseFilterState>;
-type ConsentState = { analytics: boolean; marketing: boolean; preferences: boolean };
+type ConsentState = ReturnType<typeof normalizePrivacyConsent>;
 
 function selectedOptionLabel(selectedOptions: Record<string, string> = {}) {
   return Object.values(selectedOptions)[0] || 'Option';
@@ -480,26 +481,41 @@ function CartDrawer({ open, lines, onClose, onRemove, onUpdate, onAddProduct }: 
 }
 
 function PrivacyBanner({ consent, onSave }: { consent: ConsentState | null; onSave: (next: ConsentState) => void }) {
-  const [draft, setDraft] = useState<ConsentState & { saleOptOut: boolean; gpcSignal: boolean }>({ analytics: true, marketing: false, preferences: true, saleOptOut: false, gpcSignal: false });
+  const [draft, setDraft] = useState<ConsentState>(() => normalizePrivacyConsent({ analytics: true, marketing: false, preferences: true }));
   const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const globalPrivacyControl = Boolean((navigator as any).globalPrivacyControl);
+    setDraft((current) => normalizePrivacyConsent(current, { globalPrivacyControl }));
+  }, []);
+
+  function save(next: Partial<ConsentState>) {
+    const globalPrivacyControl = Boolean((navigator as any).globalPrivacyControl);
+    onSave(normalizePrivacyConsent(next, { globalPrivacyControl }));
+  }
+
   if (consent) return null;
   return (
     <aside className={`privacy-banner ${expanded ? 'expanded' : ''}`} aria-label="Privacy choices">
       <div>
         <strong>Privacy choices</strong>
-        <p>Manage analytics, marketing, and preference choices for this device.</p>
+        <p>Manage analytics, marketing, and preference choices for this device. Browser privacy signals are honored where available.</p>
       </div>
-      <label><input type="checkbox" checked={draft.analytics} onChange={(event) => setDraft({ ...draft, analytics: event.target.checked })} /> Analytics</label>
-      <label><input type="checkbox" checked={draft.marketing} onChange={(event) => setDraft({ ...draft, marketing: event.target.checked })} /> Marketing</label>
+      <label><input type="checkbox" checked={draft.analytics} onChange={(event) => setDraft(normalizePrivacyConsent({ ...draft, analytics: event.target.checked }))} /> Analytics</label>
+      <label><input type="checkbox" checked={draft.marketing} disabled={draft.gpcSignal} onChange={(event) => setDraft(normalizePrivacyConsent({ ...draft, marketing: event.target.checked }))} /> Marketing</label>
       {expanded ? (
         <>
-          <label><input type="checkbox" checked={draft.preferences} onChange={(event) => setDraft({ ...draft, preferences: event.target.checked })} /> Preferences</label>
-          <label><input type="checkbox" checked={draft.saleOptOut} onChange={(event) => setDraft({ ...draft, saleOptOut: event.target.checked })} /> Do not sell/share</label>
-          <label><input type="checkbox" checked={draft.gpcSignal} onChange={(event) => setDraft({ ...draft, gpcSignal: event.target.checked })} /> GPC</label>
+          <label><input type="checkbox" checked={draft.preferences} onChange={(event) => setDraft(normalizePrivacyConsent({ ...draft, preferences: event.target.checked }))} /> Preferences</label>
+          <label><input type="checkbox" checked={draft.saleOptOut} disabled={draft.gpcSignal} onChange={(event) => setDraft(normalizePrivacyConsent({ ...draft, saleOptOut: event.target.checked }))} /> Do not sell/share</label>
+          <label><input type="checkbox" checked={draft.gpcSignal} onChange={(event) => setDraft(normalizePrivacyConsent({ ...draft, gpcSignal: event.target.checked }))} /> Global Privacy Control</label>
+          <a href="/policies/cookie-policy">Cookie policy</a>
+          <a href="/policies/privacy">Privacy policy</a>
         </>
       ) : null}
-      <button type="button" className="secondary mini-choice" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Less' : 'Manage'}</button>
-      <button type="button" onClick={() => onSave(draft)}>Save choices</button>
+      <button type="button" className="secondary mini-choice" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Less' : 'Manage choices'}</button>
+      <button type="button" onClick={() => save({ analytics: false, marketing: false, preferences: false, saleOptOut: true })}>Essential only</button>
+      <button type="button" onClick={() => save(draft)}>Accept selected</button>
+      <button type="button" onClick={() => save({ analytics: true, marketing: true, preferences: true, saleOptOut: false })}>Accept all</button>
     </aside>
   );
 }
@@ -540,7 +556,7 @@ export default function StorefrontClient() {
       if (Array.isArray(savedCart)) setCartLines(savedCart);
       if (Array.isArray(savedWishlist)) setWishlistIds(new Set(savedWishlist));
       if (Array.isArray(savedRecent)) setRecentSearches(savedRecent.slice(0, 5));
-      if (savedConsent) setConsent(savedConsent);
+      if (savedConsent) setConsent(normalizePrivacyConsent(savedConsent, { globalPrivacyControl: Boolean((navigator as any).globalPrivacyControl) }));
     } catch {
       setCartLines([]);
     }

@@ -4,6 +4,7 @@ import { products, slugify } from '../../src/lib/catalog.mjs';
 import {
   filterProducts,
   getSearchFallbackProducts,
+  normalizePrivacyConsent,
   parseFilterState,
   searchProducts,
   serializeFilterState
@@ -23,6 +24,14 @@ test('filter state reads enhanced query params and maps legacy tag to concern', 
     fragranceFree: true,
     sort: 'best-match'
   });
+});
+
+test('privacy consent honors global privacy control by default', () => {
+  const consent = normalizePrivacyConsent({ analytics: true, marketing: true }, { globalPrivacyControl: true });
+  assert.equal(consent.analytics, true);
+  assert.equal(consent.marketing, false);
+  assert.equal(consent.saleOptOut, true);
+  assert.equal(consent.gpcSignal, true);
 });
 
 test('filter state serializes enhanced params without leaking defaults', () => {

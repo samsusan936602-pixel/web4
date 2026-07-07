@@ -9,7 +9,7 @@ import {
   buildPrivacyPreferenceDraft,
   validateAdverseEventDraft
 } from '@/lib/demo-storefront.mjs';
-import { PRIVACY_STORAGE_KEY } from '@/lib/storefront-commerce.mjs';
+import { PRIVACY_STORAGE_KEY, normalizePrivacyConsent } from '@/lib/storefront-commerce.mjs';
 import { buildShopifyPrivacyContract } from '@/lib/shopify-contracts.mjs';
 
 export default function PolicyActionClient({ slug }: { slug: string }) {
@@ -21,19 +21,27 @@ export default function PolicyActionClient({ slug }: { slug: string }) {
 }
 
 function PrivacyCenter() {
-  const [prefs, setPrefs] = useState({ analytics: true, marketing: false, preferences: true, saleOptOut: false, gpcSignal: false });
+  const [prefs, setPrefs] = useState(() => normalizePrivacyConsent({ analytics: true, marketing: false, preferences: true, saleOptOut: false, gpcSignal: false }));
   const [saved, setSaved] = useState(false);
   const draft = buildPrivacyPreferenceDraft(prefs);
   const shopifyDraft = buildShopifyPrivacyContract(prefs);
 
   useEffect(() => {
     const savedPrefs = JSON.parse(window.localStorage.getItem(PRIVACY_STORAGE_KEY) || 'null');
-    if (savedPrefs) setPrefs((current) => ({ ...current, ...savedPrefs }));
+    const globalPrivacyControl = Boolean((navigator as any).globalPrivacyControl);
+    setPrefs((current) => normalizePrivacyConsent(savedPrefs || current, { globalPrivacyControl }));
   }, []);
 
   function savePrefs() {
-    window.localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(prefs));
+    const globalPrivacyControl = Boolean((navigator as any).globalPrivacyControl);
+    const normalized = normalizePrivacyConsent(prefs, { globalPrivacyControl });
+    window.localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(normalized));
+    setPrefs(normalized);
     setSaved(true);
+  }
+
+  function updatePreference(key: keyof typeof prefs, value: boolean) {
+    setPrefs((current) => normalizePrivacyConsent({ ...current, [key]: value }));
   }
 
   return (
@@ -52,7 +60,12 @@ function PrivacyCenter() {
           ['gpcSignal', 'Global Privacy Control signal']
         ].map(([key, label]) => (
           <label key={key}>
-            <input type="checkbox" checked={Boolean(prefs[key as keyof typeof prefs])} onChange={(event) => setPrefs((current) => ({ ...current, [key]: event.target.checked }))} />
+            <input
+              type="checkbox"
+              checked={Boolean(prefs[key as keyof typeof prefs])}
+              disabled={Boolean(prefs.gpcSignal) && ['marketing', 'saleOptOut'].includes(key)}
+              onChange={(event) => updatePreference(key as keyof typeof prefs, event.target.checked)}
+            />
             {label}
           </label>
         ))}
