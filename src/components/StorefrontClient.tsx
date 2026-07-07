@@ -652,12 +652,14 @@ export default function StorefrontClient() {
           {categoryLandings.map((category) => (
             <a href={categoryPath(category.slug)} key={category.slug}>{category.label}</a>
           ))}
+          <a href="/help">Help</a>
+          <a href="/contact">Contact</a>
         </nav>
         <div className="header-actions">
           <button type="button" className="ghost-icon" onClick={() => setSearchOpen(true)} aria-label="Search">
             <Search size={19} /><span>Search</span>
           </button>
-          <a href="/account" className="ghost-icon" aria-label="Account preview"><UserRound size={19} /><span>Account</span></a>
+          <a href="/account" className="ghost-icon" aria-label="Account"><UserRound size={19} /><span>Account</span></a>
           <button type="button" className="bag-button" onClick={() => setCartOpen(true)} aria-label="Open cart">
             <ShoppingBag size={19} /><span>{cartLines.reduce((sum, line) => sum + line.quantity, 0)}</span>
           </button>
@@ -924,7 +926,11 @@ export default function StorefrontClient() {
           </div>
           <div>
             <h3>Support</h3>
-            {['shipping', 'returns', 'contact', 'product-issue-reporting'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
+            <a href="/help">Help center</a>
+            <a href="/contact">Contact</a>
+            <a href="/returns">Returns</a>
+            <a href="/orders">Order lookup</a>
+            {['shipping', 'returns', 'product-issue-reporting'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
           </div>
           <div>
             <h3>Learn</h3>

@@ -7,6 +7,7 @@ export const DEMO_ADDRESS_STORAGE_KEY = 'aurelia-labs-demo-addresses-v1';
 export const DEMO_PRIVACY_REQUEST_STORAGE_KEY = 'aurelia-labs-demo-privacy-request-v1';
 export const DEMO_ADVERSE_EVENT_STORAGE_KEY = 'aurelia-labs-demo-adverse-event-v1';
 export const DEMO_RETURN_REQUEST_STORAGE_KEY = 'aurelia-labs-demo-return-request-v1';
+export const SUPPORT_REQUEST_STORAGE_KEY = 'aurelia-labs-support-request-v1';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const freeShippingThreshold = 75;
@@ -217,6 +218,32 @@ export function buildReturnRequestDraft(input = {}) {
       email: normalizeEmail(input.email),
       notes: clean(input.notes),
       backendRequired: true,
+      createdAt: new Date().toISOString()
+    }
+  };
+}
+
+export function validateSupportRequestDraft(input = {}) {
+  const errors = {};
+  if (!EMAIL_PATTERN.test(normalizeEmail(input.email))) errors.email = 'Enter a valid email address.';
+  if (!clean(input.topic)) errors.topic = 'Choose a support topic.';
+  if (!clean(input.message)) errors.message = 'Message is required.';
+  if (input.privacyNoticeAccepted === false) errors.privacyNoticeAccepted = 'Privacy acknowledgement is required.';
+  return { ok: Object.keys(errors).length === 0, errors };
+}
+
+export function buildSupportRequestDraft(input = {}) {
+  return {
+    status: 'browser_only',
+    endpoint: '/api/support/contact',
+    method: 'POST',
+    payload: {
+      email: normalizeEmail(input.email),
+      topic: clean(input.topic),
+      orderNumber: clean(input.orderNumber),
+      productSku: clean(input.productSku),
+      message: clean(input.message),
+      privacyNoticeAccepted: input.privacyNoticeAccepted !== false,
       createdAt: new Date().toISOString()
     }
   };

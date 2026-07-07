@@ -51,7 +51,7 @@ test('homepage cart to static checkout confirmation and order lookup journey wor
   await page.getByRole('button', { name: /continue/i }).click();
   await page.getByText('Expedited').click();
   await page.getByRole('button', { name: /continue/i }).click();
-  await expect(page.getByText(/payment disabled/i)).toBeVisible();
+  await expect(page.getByText(/payment unavailable/i)).toBeVisible();
   await page.getByRole('button', { name: /save order review/i }).click();
 
   await expect(page.getByRole('heading', { name: /order received/i })).toBeVisible();
@@ -105,6 +105,30 @@ test('privacy center and adverse event intake expose validation and local succes
   await page.getByLabel(/privacy notice/i).check();
   await page.getByRole('button', { name: /save product issue report/i }).click();
   await expect(page.getByText(/product issue report saved in this browser/i)).toBeVisible();
+});
+
+test('contact and returns support routes validate and save browser-only requests', async ({ page }) => {
+  await page.goto('/contact');
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('button', { name: /save support request/i }).click();
+  await expect(page.getByText(/choose a support topic/i)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Email' }).fill('care@example.com');
+  await page.getByLabel('Topic').selectOption('Product question');
+  await page.getByLabel('Message').fill('I have a question about a product texture.');
+  await page.getByLabel(/static form saves/i).check();
+  await page.getByRole('button', { name: /save support request/i }).click();
+  await expect(page.getByText(/support request saved in this browser/i)).toBeVisible();
+
+  await page.goto('/returns');
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('button', { name: /save return request/i }).click();
+  await expect(page.getByText(/order number is required/i)).toBeVisible();
+  await page.getByRole('textbox', { name: /order number/i }).fill('AL-2026-1001');
+  await page.getByRole('textbox', { name: 'Email' }).fill('care@example.com');
+  await page.getByLabel('Reason').selectOption('Unopened item no longer needed');
+  await page.getByLabel('Condition').selectOption('Unopened');
+  await page.getByRole('button', { name: /save return request/i }).click();
+  await expect(page.getByText(/return request saved in this browser/i)).toBeVisible();
 });
 
 test('enhanced homepage filters and routine builder update the local storefront state', async ({ page }) => {

@@ -18,7 +18,8 @@ import {
   validateCheckoutContact,
   validateDemoAccountForm,
   validateOrderLookupDraft,
-  validateReturnRequestDraft
+  validateReturnRequestDraft,
+  validateSupportRequestDraft
 } from '../../src/lib/demo-storefront.mjs';
 import {
   SHOPIFY_FUTURE_ENDPOINTS,
@@ -126,6 +127,14 @@ test('return request draft stays local and requires an order plus reason', () =>
   assert.equal(draft.status, 'browser_only');
   assert.equal(draft.payload.email, 'care@example.com');
   assert.equal(draft.payload.backendRequired, true);
+});
+
+test('support request requires topic email and message', () => {
+  const result = validateSupportRequestDraft({ email: 'bad', topic: '', message: '' });
+  assert.equal(result.ok, false);
+  assert.equal(result.errors.email, 'Enter a valid email address.');
+  assert.equal(result.errors.topic, 'Choose a support topic.');
+  assert.equal(result.errors.message, 'Message is required.');
 });
 
 test('Shopify future contracts map products and cart lines without secrets', () => {

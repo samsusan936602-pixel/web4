@@ -14,15 +14,18 @@ export default function SubpageHeader() {
             {category.label}
           </a>
         ))}
+        <a href="/help">Help</a>
+        <a href="/contact">Contact</a>
+        <a href="/returns">Returns</a>
       </nav>
       <div className="subpage-actions">
         <a className="subpage-action" href="/#shop" aria-label="Search products">
           <Search size={17} />
         </a>
-        <a className="subpage-action" href="/account" aria-label="Account preview">
+        <a className="subpage-action" href="/account" aria-label="Account">
           <UserRound size={17} />
         </a>
-        <a className="subpage-action" href="/checkout" aria-label="Checkout preview">
+        <a className="subpage-action" href="/checkout" aria-label="Checkout">
           <ShoppingBag size={17} />
         </a>
       </div>
