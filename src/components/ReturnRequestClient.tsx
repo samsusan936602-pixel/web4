@@ -70,7 +70,7 @@ export default function ReturnRequestClient() {
       <div className="commerce-panel account-welcome">
         <span className="contract-label">Returns</span>
         <h1>Start a return request.</h1>
-        <p>Return eligibility depends on order status, item condition, hygiene review, and final support approval. This static form saves the request in your browser only.</p>
+        <p>Return eligibility depends on order status, item condition, hygiene review, and support approval.</p>
         <div className="checkout-actions">
           <a className="secondary" href="/policies/returns">Returns policy</a>
           <a className="secondary" href="/orders">Order lookup</a>
@@ -95,10 +95,10 @@ export default function ReturnRequestClient() {
             {conditions.map((condition) => <option key={condition}>{condition}</option>)}
           </select></label>
           <label className="wide-field">Notes<textarea value={draft.notes} onChange={(event) => update('notes', event.target.value)} placeholder="Add package condition, item status, or support context." /></label>
-          <p className="static-flow-note">Photos may be requested by customer care after launch. Do not upload files in this static experience.</p>
+          <p className="static-flow-note">Photos may be requested by customer care. Do not include unnecessary personal information in product photos.</p>
           {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
-          <button type="submit" className="primary">Save return request</button>
-          {saved ? <p className="form-success">Return request saved in this browser.</p> : null}
+          <button type="submit" className="primary">Prepare return request</button>
+          {saved ? <p className="form-success">Return request prepared.</p> : null}
         </form>
         <aside className="commerce-panel">
           <ShieldCheck size={22} />

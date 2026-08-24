@@ -120,7 +120,7 @@ export default function CategoryProductGridClient({ category, initialProducts }:
               <strong>{formatPrice(product.price)}</strong>
             </div>
             <p>{product.description}</p>
-            <div className="category-dots">{product.badges.map((badge: string) => <span key={badge}>{badge}</span>)}</div>
+            <div className="category-dots">{product.badges.slice(0, 2).map((badge: string) => <span key={badge}>{badge}</span>)}</div>
             <div className="quick-actions">
               <button type="button" onClick={() => addProduct(product)}><ShoppingBag size={15} /> Quick add</button>
               <button type="button" onClick={() => setQuickView(product)}><Eye size={15} /> Quick view</button>
@@ -145,7 +145,7 @@ export default function CategoryProductGridClient({ category, initialProducts }:
             <ProductMedia src={quickView.image} alt={quickView.title} imagePosition={quickView.imagePosition} backgroundSize={quickView.imageSize} className="quick-view-media" />
             <h2>{quickView.title}</h2>
             <p>{quickView.description}</p>
-            <div className="category-dots">{quickView.badges.map((badge: string) => <span key={badge}>{badge}</span>)}</div>
+            <div className="category-dots">{quickView.badges.slice(0, 2).map((badge: string) => <span key={badge}>{badge}</span>)}</div>
             <div className="quick-actions">
               <a className="secondary" href={`/products/${quickView.slug}`}>Open PDP</a>
               <button type="button" className="primary" onClick={() => addProduct(quickView)}><Plus size={15} /> Add to cart</button>

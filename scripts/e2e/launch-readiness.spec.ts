@@ -47,7 +47,7 @@ async function seedCart(page: Page) {
       quantity: 1,
       unitPrice: 28,
       currency: 'USD',
-      image: '/images/products/open-beauty-facts/cerave-hydrating-cleanser-3337875597180-front.jpg',
+      image: '/images/products/real/cerave-hydrating-cleanser-3337875597180-front.png',
       selectedOptions: { Size: '236 ml' }
     }]));
   });
@@ -167,6 +167,43 @@ test.describe('static launch readiness visual gate', () => {
     await page.getByRole('button', { name: 'Add to cart' }).first().click();
     await expect(page.getByRole('complementary').filter({ hasText: 'Your routine' })).toBeVisible();
     await assertPageReady(page);
+  });
+
+  test('home product shelf keeps editorial card rhythm', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/');
+    await assertPageReady(page);
+    const rhythm = await page.evaluate(() => {
+      const firstCard = document.querySelector<HTMLElement>('.formula-wall-grid .product-card');
+      const firstImage = firstCard?.querySelector<HTMLElement>('.card-media');
+      const firstTitle = firstCard?.querySelector<HTMLElement>('h3');
+      const firstDescription = firstCard?.querySelector<HTMLElement>('p');
+      const railCard = document.querySelector<HTMLElement>('.protocol-track .protocol-line');
+      if (!firstCard || !firstImage || !firstTitle || !firstDescription || !railCard) return null;
+      const imageRect = firstImage.getBoundingClientRect();
+      const railRect = railCard.getBoundingClientRect();
+      const trackStyle = window.getComputedStyle(railCard.parentElement as HTMLElement);
+      const titleStyle = window.getComputedStyle(firstTitle);
+      const descriptionStyle = window.getComputedStyle(firstDescription);
+      return {
+        imageRatio: Number((imageRect.width / imageRect.height).toFixed(2)),
+        titleClamp: titleStyle.webkitLineClamp,
+        descriptionClamp: descriptionStyle.webkitLineClamp,
+        railWidth: Math.round(railRect.width),
+        railHeight: Math.round(railRect.height),
+        railOverflowX: trackStyle.overflowX
+      };
+    });
+    expect(rhythm).toMatchObject({
+      titleClamp: '2',
+      descriptionClamp: '2'
+    });
+    expect(rhythm?.imageRatio).toBeGreaterThan(0.75);
+    expect(rhythm?.imageRatio).toBeLessThan(0.95);
+    expect(rhythm?.railWidth).toBeGreaterThanOrEqual(220);
+    expect(rhythm?.railHeight).toBeGreaterThanOrEqual(420);
+    expect(rhythm?.railHeight).toBeLessThanOrEqual(660);
+    expect(rhythm?.railOverflowX).toBe('hidden');
   });
 
   test('required launch screenshots are saved', async ({ page }) => {

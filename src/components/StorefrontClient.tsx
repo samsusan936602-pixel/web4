@@ -4,16 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
-  FlaskConical,
   Gift,
   Heart,
   Menu,
   Minus,
-  Pause,
-  Play,
   Plus,
   Search,
-  ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
@@ -48,7 +44,6 @@ import {
   validateNewsletterPayload
 } from '@/lib/storefront-commerce.mjs';
 import { buildRoutineSet, calculateCheckoutTotals, getCartRoutineSuggestion, getRecommendedProducts } from '@/lib/demo-storefront.mjs';
-import { guides, ingredientGlossary } from '@/lib/content.mjs';
 
 const freeShippingThreshold = 75;
 const skinTypeFilters = ['normal', 'dry', 'oily', 'combination', 'sensitive', 'all skin types'];
@@ -163,7 +158,7 @@ function SearchOverlay({ open, query, results, recent, onChange, onClose, onSubm
   const emptyRecommendations = getSearchFallbackProducts(query, products, 3);
 
   return (
-    <section className="search-overlay" role="dialog" aria-modal="true" aria-label="Search Aurelia Labs">
+    <section className="search-overlay" role="dialog" aria-modal="true" aria-label={`Search ${brand.name}`}>
       <div className="search-panel">
         <div className="drawer-head">
           <div>
@@ -389,13 +384,13 @@ function CartDrawer({ open, lines, onClose, onRemove, onUpdate, onAddProduct }: 
   function applyPromo() {
     setCartState('loading');
     window.setTimeout(() => {
-      if (promoCode.trim().toUpperCase() === 'AURELIA10') {
+      if (promoCode.trim().toUpperCase() === 'ORSC10') {
         setCartState('success');
-        setCartMessage('AURELIA10 discount applied.');
+        setCartMessage('ORSC10 discount applied.');
         return;
       }
       setCartState('error');
-      setCartMessage('Use AURELIA10 to check this discount.');
+      setCartMessage('Use ORSC10 to check this discount.');
     }, 260);
   }
 
@@ -415,9 +410,19 @@ function CartDrawer({ open, lines, onClose, onRemove, onUpdate, onAddProduct }: 
         <div><i style={{ width: `${progress}%` }} /></div>
       </div>
       <div className="cart-tools">
-        <label><Gift size={16} /><input value={promoCode} onChange={(event) => setPromoCode(event.target.value.toUpperCase())} placeholder="Promo code" /></label>
-        <label><Truck size={16} /><input value={zipCode} onChange={(event) => setZipCode(event.target.value)} placeholder="ZIP estimate" /></label>
-        <button type="button" onClick={applyPromo} disabled={cartState === 'loading'}>{cartState === 'loading' ? 'Checking' : 'Apply'}</button>
+        <div className="cart-tool-row promo-tool">
+          <label>
+            <Gift size={16} />
+            <span>Promo code</span>
+            <input value={promoCode} onChange={(event) => setPromoCode(event.target.value.toUpperCase())} placeholder="Promo code" />
+          </label>
+          <button type="button" onClick={applyPromo} disabled={cartState === 'loading'}>{cartState === 'loading' ? 'Checking' : 'Apply'}</button>
+        </div>
+        <label className="cart-tool-row zip-tool">
+          <Truck size={16} />
+          <span>Delivery estimate</span>
+          <input value={zipCode} onChange={(event) => setZipCode(event.target.value)} placeholder="ZIP code" inputMode="numeric" />
+        </label>
       </div>
       {cartMessage ? <p className={cartState === 'error' ? 'form-error' : 'form-success'}>{cartMessage}</p> : null}
       <div className="cart-lines">
@@ -475,7 +480,7 @@ function CartDrawer({ open, lines, onClose, onRemove, onUpdate, onAddProduct }: 
         <div><span>Tax estimate</span><strong>{formatPrice(totals.tax)}</strong></div>
       </div>
       <a href="/checkout" className="primary wide">Continue to checkout</a>
-      <p className="cart-note">Static checkout collects no payment and creates no real order.</p>
+      <p className="cart-note">Taxes, shipping, and payment options are confirmed at checkout.</p>
     </aside>
   );
 }
@@ -529,7 +534,6 @@ export default function StorefrontClient() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerSolid, setHeaderSolid] = useState(false);
   const [heroPaused, setHeroPaused] = useState(false);
-  const [protocolPlaying, setProtocolPlaying] = useState(true);
   const [protocolIndex, setProtocolIndex] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [routineSkinType, setRoutineSkinType] = useState('normal');
@@ -544,8 +548,22 @@ export default function StorefrontClient() {
   const filteredProducts = useMemo(() => filterProducts(filterState), [filterState]);
   const draftCount = useMemo(() => filterProducts(draftFilterState).length, [draftFilterState]);
   const searchResults = useMemo(() => searchProducts(searchQuery), [searchQuery]);
-  const protocolProducts = useMemo(() => [products[0], products[1], products[2], products[4]], []);
+  const protocolProducts = useMemo(() => [
+    products[0],
+    products[1],
+    products[2],
+    products[4],
+    products[5],
+    products[8],
+    products[14],
+    products[22],
+    products[26],
+    products[33],
+    products[51],
+    products[76]
+  ].filter(Boolean), []);
   const routineSet = useMemo<Product[]>(() => buildRoutineSet({ skinType: routineSkinType, concern: routineConcern }, products) as Product[], [routineSkinType, routineConcern]);
+  const routineTotal = useMemo(() => routineSet.reduce((sum, product) => sum + product.price, 0), [routineSet]);
 
   useEffect(() => {
     try {
@@ -587,10 +605,10 @@ export default function StorefrontClient() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !protocolPlaying) return undefined;
-    const timer = window.setInterval(() => setProtocolIndex((index) => (index + 1) % protocolProducts.length), 3600);
+    if (reducedMotion) return undefined;
+    const timer = window.setInterval(() => setProtocolIndex((index) => (index + 1) % protocolProducts.length), 2600);
     return () => window.clearInterval(timer);
-  }, [protocolPlaying, protocolProducts.length]);
+  }, [protocolProducts.length]);
 
   function persistRecentSearch(value: string) {
     const query = value.trim();
@@ -670,112 +688,65 @@ export default function StorefrontClient() {
       <main>
         <section className={`hero formula-hero ${heroPaused ? 'paused' : ''}`} onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
           <div className="hero-content formula-hero-copy">
-            <h1><span>AURELIA</span><span>LABS</span></h1>
+            <h1><span>ORSC</span><span>MAKEYON</span></h1>
             <p>An edited beauty shop for thoughtful routines: soft textures, transparent labels, and product pages that leave room to breathe.</p>
             <div className="hero-actions">
               <a className="primary" href="#shop">Shop the edit <ChevronRight size={18} /></a>
               <a className="secondary" href="/guides">Read the guides</a>
             </div>
             <div className="hero-ledger" aria-label="Editorial shopping notes">
-              <span>150 products</span>
+              <span>{products.length} products</span>
               <span>6 edited categories</span>
               <span>Label details on PDP</span>
             </div>
           </div>
 
-          <div className="specimen-plate" aria-label="Aurelia Labs editorial product display">
-            <img className="hero-image" src={products[0].primaryImage.src} alt={`${products[0].title} product package`} />
-            <ProductMedia
-              src={protocolProducts[protocolIndex].image}
-              alt={protocolProducts[protocolIndex].title}
-              imagePosition={protocolProducts[protocolIndex].imagePosition}
-              backgroundSize={protocolProducts[protocolIndex].imageSize}
-              className="specimen-focus"
-            />
-            <div className="specimen-caption">
-              <span>{protocolProducts[protocolIndex].category}</span>
-              <strong>{protocolProducts[protocolIndex].title}</strong>
-            </div>
+          <div className="specimen-plate" aria-label={`${brand.name} editorial product display`}>
+            <img className="hero-image" src="/images/texture-lab.png" alt="Cosmetic textures and lab glass arranged on a reflective surface" />
           </div>
 
         <aside className="protocol-card protocol-rail" aria-label="Suggested beauty routine">
           <div className="protocol-head">
-              <span>Routine rail</span>
-              <button type="button" onClick={() => setProtocolPlaying((value) => !value)}>
-                {protocolPlaying ? <Pause size={15} /> : <Play size={15} />}
-                {protocolPlaying ? 'Pause' : 'Play'}
-              </button>
+              <span>Routine shelf</span>
+              <em>Auto-scrolling edit</em>
             </div>
             <div className="protocol-track">
-              {protocolProducts.map((product, index) => (
+              {[...protocolProducts, ...protocolProducts].map((product, index) => (
               <button
                 type="button"
-                key={product.id}
-                className={`protocol-line ${index === protocolIndex ? 'active' : ''}`}
+                key={`${product.id}-${index}`}
+                className={`protocol-line ${index % protocolProducts.length === protocolIndex ? 'active' : ''}`}
                 onClick={() => {
-                  setProtocolIndex(index);
+                  setProtocolIndex(index % protocolProducts.length);
                   addProduct(product);
                 }}
               >
-                <ProductMedia src={product.image} alt={product.title} imagePosition={product.imagePosition} backgroundSize={product.imageSize} className="thumb-media" />
-                <span>
+                <ProductMedia src={product.image} alt={product.title} imagePosition={product.imagePosition} backgroundSize={product.imageSize} className="protocol-product-media" />
+                <span className="protocol-product-copy">
+                  <em>{product.category}</em>
                   <strong>{product.title}</strong>
-                  <em>{product.category} / {formatPrice(product.price)}</em>
+                  <small>{product.format} / {product.scent}</small>
                 </span>
-                <Plus size={15} />
+                <span className="protocol-product-foot">
+                  <b>{formatPrice(product.price)}</b>
+                  <i aria-hidden="true"><Plus size={14} /></i>
+                </span>
               </button>
               ))}
             </div>
           </aside>
         </section>
 
-        <section className="compliance-ledger" id="standards">
-          <article className="ledger-primary">
-            <ShieldCheck size={26} />
-            <strong>Edited, not crowded</strong>
-            <span>Products are arranged by role, finish, scent preference, and the way they sit in a routine.</span>
-          </article>
-          <article>
-            <FlaskConical size={26} />
-            <strong>Label transparency</strong>
-            <span>INCI, directions, warnings, size, SKU, and brand details are easy to scan before checkout.</span>
-          </article>
-          <article>
-            <Sparkles size={26} />
-            <strong>Cosmetic language</strong>
-            <span>Copy stays with feel, finish, softness, freshness, and appearance without stronger outcome promises.</span>
-          </article>
-          <article>
-            <ShoppingBag size={26} />
-            <strong>Quiet shopping flow</strong>
-            <span>Search, filters, cart, and checkout keep the product in focus from first glance to review.</span>
-          </article>
-        </section>
-
-        <section className="ingredient-matrix">
-          <div className="matrix-copy">
-            <h2>The useful details stay close to the product.</h2>
-            <p>Each PDP brings together ingredient names, directions, warnings, size, texture, scent, and brand context in one calm reading path.</p>
-            <a href="/policies/ingredient-standards">Ingredient standards <ChevronRight size={18} /></a>
-          </div>
-          <div className="matrix-visual">
-            <img src="/images/texture-lab.png" alt="Serum and cream textures on a silver clinical surface" />
-          </div>
-          <div className="matrix-cells" aria-label="Material matrix preview">
-            {products.slice(0, 4).map((product) => (
-              <article key={product.id}>
-                <span>{product.category}</span>
-                <strong>{product.format}</strong>
-                <p>{product.scent} / {product.size}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section className="routine-builder-home" aria-label="Routine builder">
           <div className="routine-builder-copy">
+            <span>Routine studio</span>
             <h2>Build a simple cosmetic routine.</h2>
             <p>Choose a skin feel and concern signal. The edit assembles cleanser, serum, and moisturizer steps from the current catalog.</p>
+            <div className="routine-builder-stats" aria-label="Routine summary">
+              <span>{routineSet.length} steps</span>
+              <span>{formatPrice(routineTotal)} edit</span>
+              <span>{routineSkinType.replace(/-/g, ' ')} / {routineConcern.replace(/-/g, ' ')}</span>
+            </div>
           </div>
           <div className="routine-controls">
             <label>
@@ -794,8 +765,11 @@ export default function StorefrontClient() {
           <div className="routine-set-grid">
             {routineSet.map((product, index) => (
               <article key={product.id}>
-                <span>{index === 0 ? 'Cleanse' : index === 1 ? 'Layer' : 'Seal'}</span>
-                <ProductMedia src={product.image} alt={product.title} imagePosition={product.imagePosition} backgroundSize={product.imageSize} className="thumb-media" />
+                <div className="routine-step-head">
+                  <span>{index === 0 ? 'Cleanse' : index === 1 ? 'Layer' : 'Seal'}</span>
+                  <em>0{index + 1}</em>
+                </div>
+                <ProductMedia src={product.image} alt={product.title} imagePosition={product.imagePosition} backgroundSize={product.imageSize} className="routine-step-media" />
                 <strong>{product.title}</strong>
                 <p>{product.category} / {product.format} / {formatPrice(product.price)}</p>
                 <button type="button" onClick={() => addProduct(product)}>Add step</button>
@@ -805,35 +779,6 @@ export default function StorefrontClient() {
           <button type="button" className="primary routine-set-button" onClick={() => addRoutineProducts(routineSet)}>
             Add routine to cart
           </button>
-        </section>
-
-        <section className="editorial-preview-band" aria-label="Guides and ingredient glossary">
-          <div className="editorial-preview-copy">
-            <span>Guide library</span>
-            <h2>Read by routine, ingredient, and texture signal.</h2>
-            <p>Short buying guides help shoppers compare formula formats, scent choices, INCI signals, and skin-feel language before opening a PDP.</p>
-            <div>
-              <a className="primary" href="/guides">Browse guides</a>
-              <a className="secondary" href="/ingredients">Ingredient glossary</a>
-            </div>
-          </div>
-          <div className="editorial-preview-list">
-            {guides.slice(0, 3).map((guide) => (
-              <a href={`/guides/${guide.slug}`} key={guide.slug}>
-                <span>{guide.kind}</span>
-                <strong>{guide.title}</strong>
-                <em>{guide.summary}</em>
-              </a>
-            ))}
-          </div>
-          <div className="ingredient-preview-list">
-            {ingredientGlossary.slice(0, 4).map((ingredient) => (
-              <a href={`/ingredients/${ingredient.slug}`} key={ingredient.slug}>
-                <strong>{ingredient.name}</strong>
-                <span>{ingredient.cosmeticRole}</span>
-              </a>
-            ))}
-          </div>
         </section>
 
         <section className="shop-section formula-wall" id="shop">
@@ -904,7 +849,7 @@ export default function StorefrontClient() {
         <section className="newsletter formula-newsletter">
           <div>
             <h2>Join the edit.</h2>
-            <p>Receive measured product notes, routine guides, and new arrivals from Aurelia Labs. Unsubscribe instructions will be included in every commercial email.</p>
+            <p>Receive measured product notes, routine guides, and new arrivals from {brand.name}. Unsubscribe instructions will be included in every commercial email.</p>
           </div>
           <form onSubmit={subscribe}>
             <input value={newsletter} onChange={(event) => setNewsletter(event.target.value)} placeholder="Email address" aria-label="Email address" />
@@ -928,6 +873,7 @@ export default function StorefrontClient() {
             <h3>Support</h3>
             <a href="/help">Help center</a>
             <a href="/contact">Contact</a>
+            <a href={`mailto:${brand.supportEmail}`}>Email support: {brand.supportEmail}</a>
             <a href="/returns">Returns</a>
             <a href="/orders">Order lookup</a>
             {['shipping', 'returns', 'product-issue-reporting'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
@@ -943,9 +889,26 @@ export default function StorefrontClient() {
             {['privacy', 'terms', 'cookie-policy', 'california-privacy', 'do-not-sell-share', 'prop-65'].map((slug) => <a key={slug} href={`/policies/${slug}`}>{slug.replace(/-/g, ' ')}</a>)}
           </div>
         </div>
-        <div className="legal-row">
-          <span>Copyright 2026 {brand.name}</span>
-          <span>Live payment and fulfillment require final merchant services.</span>
+        <div className="footer-basement" aria-label="Payment methods and legal note">
+          <div className="payment-methods">
+            <span>Payment methods</span>
+            <ul aria-label="Displayed payment methods">
+              <li className="payment-badge visa">Visa</li>
+              <li className="payment-badge mastercard">
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+                <em>Mastercard</em>
+              </li>
+              <li className="payment-badge amex">American Express</li>
+              <li className="payment-badge paypal">PayPal</li>
+              <li className="payment-badge apple-pay">Apple Pay</li>
+            </ul>
+          </div>
+          <div className="legal-row">
+            <span className="footer-copyright">&copy; 2026 {brand.name}. All rights reserved.</span>
+            <span className="footer-legal-identity">{brand.legalName} · <a href="tel:+18602135468">{brand.phoneNumber}</a></span>
+            <span>Secure payment options are reviewed at checkout.</span>
+          </div>
         </div>
       </footer>
 

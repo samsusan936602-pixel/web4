@@ -33,7 +33,7 @@ test('checkout totals include shipping, tax estimate, discount, and grand total'
   const totals = calculateCheckoutTotals([
     { quantity: 2, unitPrice: 28 },
     { quantity: 1, unitPrice: 38 }
-  ], { promoCode: 'AURELIA10', region: 'CA' });
+  ], { promoCode: 'ORSC10', region: 'CA' });
 
   assert.equal(totals.subtotal, 94);
   assert.equal(totals.discount, 9);
@@ -41,6 +41,16 @@ test('checkout totals include shipping, tax estimate, discount, and grand total'
   assert.equal(totals.tax, 7);
   assert.equal(totals.total, 92);
   assert.equal(totals.freeShippingQualified, true);
+});
+
+test('checkout totals preserve cent-based product prices', () => {
+  const totals = calculateCheckoutTotals([
+    { quantity: 1, unitPrice: 6.99 }
+  ]);
+
+  assert.equal(totals.subtotal, 6.99);
+  assert.equal(totals.shipping, 8);
+  assert.equal(totals.total, 14.99);
 });
 
 test('checkout contact validation rejects missing email and incomplete address', () => {

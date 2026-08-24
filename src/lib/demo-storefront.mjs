@@ -27,7 +27,7 @@ function normalizeEmail(value) {
 }
 
 function dollars(value) {
-  return Math.max(0, Math.round(Number(value) || 0));
+  return Math.max(0, Math.round((Number(value) || 0) * 100) / 100);
 }
 
 function slug(value) {
@@ -69,7 +69,7 @@ function scoreRoutineProduct(product, preferences, targetCategory) {
 export function calculateCheckoutTotals(lines = [], options = {}) {
   const subtotal = dollars(lines.reduce((sum, line) => sum + (Number(line.unitPrice) || 0) * (Number(line.quantity) || 0), 0));
   const promoCode = clean(options.promoCode).toUpperCase();
-  const discount = promoCode === 'AURELIA10' ? Math.round(subtotal * 0.1) : 0;
+  const discount = promoCode === 'ORSC10' ? Math.round(subtotal * 0.1) : 0;
   const discountedSubtotal = Math.max(0, subtotal - discount);
   const shipping = discountedSubtotal >= freeShippingThreshold || discountedSubtotal === 0 ? 0 : 8;
   const taxableRegions = new Set(['CA', 'NY', 'TX', 'FL', 'WA']);
@@ -125,7 +125,7 @@ export function buildDemoSession(input = {}) {
   return {
     id: 'browser-customer',
     email: normalizeEmail(input.email),
-    firstName: clean(input.firstName) || 'Aurelia',
+    firstName: clean(input.firstName) || 'Customer',
     lastName: clean(input.lastName) || 'Customer',
     status: 'signed_in_browser',
     storageScope: 'browser_only',
@@ -149,7 +149,7 @@ export function buildDemoOrder(lines = [], contact = {}) {
     lines: safeLines,
     totals,
     createdAt: new Date().toISOString(),
-    message: 'Order review saved in this browser. No payment was collected and no real order was created.'
+    message: 'Order details prepared for secure payment authorization and fulfillment review.'
   };
 }
 

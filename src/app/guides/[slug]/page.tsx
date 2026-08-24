@@ -45,7 +45,7 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     headline: guide.title,
     description: guide.summary,
     mainEntityOfPage: absoluteUrl(`/guides/${guide.slug}`),
-    publisher: { '@type': 'Organization', name: 'AURELIA LABS' }
+    publisher: { '@type': 'Organization', name: 'ORSC MAKEYON' }
   };
 
   return (

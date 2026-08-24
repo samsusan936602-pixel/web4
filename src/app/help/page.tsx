@@ -6,15 +6,15 @@ const faqGroups = [
   {
     title: 'Shipping',
     items: [
-      ['Where do orders ship?', 'The static storefront does not ship products. The launch policy expects United States shipping after commerce services are enabled.'],
-      ['When will I see delivery timing?', 'Processing windows, delivery estimates, taxes, and shipping costs should appear before payment in the live checkout.']
+      ['Where do orders ship?', 'ORSC MAKEYON ships eligible orders within the United States and U.S. territories unless checkout or the product page states otherwise.'],
+      ['When will I see delivery timing?', 'Processing windows, delivery estimates, taxes, and shipping costs appear before payment.']
     ]
   },
   {
     title: 'Returns',
     items: [
-      ['How do I start a return?', 'Use the returns page with your order number, email, product, and reason. The static form saves the request in this browser only.'],
-      ['Are opened products returnable?', 'Beauty products may be final sale after opening unless support confirms an exception. Final rules require legal review before launch.']
+      ['How do I start a return?', 'Use the returns page with your order number, email, product, and reason. Support will review eligibility and next steps.'],
+      ['Are opened products returnable?', 'Beauty products may be final sale after opening unless support confirms an exception under the Returns & Exchanges policy.']
     ]
   },
   {
@@ -27,8 +27,8 @@ const faqGroups = [
   {
     title: 'Account and privacy',
     items: [
-      ['Is an account created?', 'No. Account activity on this static storefront stays in your browser.'],
-      ['Do privacy choices transmit?', 'No. Privacy and cookie choices are stored on this device until live consent services are connected.']
+      ['How are account details used?', 'Account details support order review, saved addresses, wishlist, returns, and privacy request workflows.'],
+      ['How do privacy choices work?', 'Privacy and cookie choices control analytics, marketing, preferences, and sale or sharing opt-out settings where required.']
     ]
   },
   {
@@ -42,7 +42,7 @@ const faqGroups = [
 
 export const metadata: Metadata = baseMetadata({
   title: 'Help Center',
-  description: 'Find shipping, returns, account, ingredient, privacy, and product issue answers for AURELIA LABS.',
+  description: 'Find shipping, returns, account, ingredient, privacy, and product issue answers for ORSC MAKEYON.',
   path: '/help'
 }) as Metadata;
 

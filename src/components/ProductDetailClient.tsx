@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FlaskConical, Minus, Plus, ShieldCheck, ShoppingBag } from 'lucide-react';
 import ProductMedia from '@/components/ProductMedia';
-import { buildCartLine, formatPrice, products } from '@/lib/catalog.mjs';
+import { brand, buildCartLine, formatPrice, products } from '@/lib/catalog.mjs';
 import { CART_STORAGE_KEY, mergeCartLine } from '@/lib/storefront-commerce.mjs';
 import { buildRoutineSet, getPairsWellWith, getRecentlyViewedProducts } from '@/lib/demo-storefront.mjs';
 
@@ -38,6 +38,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }, [product.gallery, product.labelImage, product.primaryImage]);
   const activeGallery = displayGallery[Math.min(activeImage, displayGallery.length - 1)] || displayGallery[0] || product.gallery[0];
   const selectionReason = product.benefitClaims[0]?.copy || `${product.format} selected for its ${product.scent.toLowerCase()} profile, ${product.size} size, and routine fit.`;
+  const supportingClaims = product.benefitClaims.filter((claim) => claim.copy && claim.copy !== selectionReason);
   const pairsWellWith = useMemo<Product[]>(() => getPairsWellWith(product, products, 3) as Product[], [product]);
   const routineSet = useMemo<Product[]>(() => buildRoutineSet(product, products) as Product[], [product]);
   const recentlyViewed = useMemo<Product[]>(() => getRecentlyViewedProducts(recentSlugs.filter((slug) => slug !== product.slug), products, 3) as Product[], [recentSlugs, product.slug]);
@@ -112,12 +113,22 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
           <h1>{product.title}</h1>
           <p>{product.description}</p>
+          <div className="pdp-price-row">
+            <div className="pdp-price-stack">
+              <strong>{formatPrice(selectedVariant.price)}</strong>
+              {selectedVariant.compareAtPrice > selectedVariant.price
+                ? <del>{formatPrice(selectedVariant.compareAtPrice)}</del>
+                : null}
+            </div>
+            <span>{selectedOptionLabel(selectedVariant.selectedOptions)} / {product.size}</span>
+          </div>
           <dl className="pdp-buying-notes" aria-label="Product buying details">
-            <div><dt>Brand</dt><dd>{product.vendor || 'Aurelia Labs edit'}</dd></div>
+            <div><dt>Brand</dt><dd>{product.vendor || `${brand.name} edit`}</dd></div>
             <div><dt>Size</dt><dd>{product.size}</dd></div>
             <div><dt>Format</dt><dd>{product.format}</dd></div>
             <div><dt>Scent</dt><dd>{product.scent}</dd></div>
             <div><dt>Routine step</dt><dd>{routineStepForCategory(product.category)}</dd></div>
+            <div><dt>PAO</dt><dd>{product.batchTraceability.pao}</dd></div>
             <div><dt>Why it is in the edit</dt><dd>{selectionReason}</dd></div>
           </dl>
           <div className="pdp-badges">
@@ -150,92 +161,101 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             Add {quantity} to cart / {formatPrice(selectedVariant.price * quantity)}
           </button>
           {added ? <p className="form-success">{added}</p> : null}
+        </div>
+      </section>
 
-          <div className="pdp-disclosures">
-            <div>
-              <ShieldCheck size={20} />
-              <strong>Warnings</strong>
-              <ul>{product.warnings.map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
-            <div>
-              <FlaskConical size={20} />
-              <strong>SKU and format</strong>
-              <p>{selectedVariant.sku} / {product.format} / {product.size}</p>
-            </div>
-            <div>
-              <ShieldCheck size={20} />
-              <strong>Batch traceability</strong>
-              <p>{product.batchTraceability.pao} PAO / lot code required before support intake.</p>
-            </div>
-          </div>
-          <div className="dossier-directions">
+      <section className="pdp-detail-stack" aria-label={`${product.title} product details`}>
+        <div className="pdp-section-heading">
+          <span>Product notes</span>
+          <h2>Details for comparison, kept tidy.</h2>
+          <p>Selection notes, INCI, directions, warnings, and batch signals are grouped here so the buy box stays focused.</p>
+        </div>
+        <div className="pdp-detail-grid">
+          <article className="pdp-detail-card pdp-detail-card-wide">
+            <span>Why it is in the edit</span>
+            <h3>Why it is in the edit</h3>
+            <p>{selectionReason}</p>
+            {supportingClaims.length ? (
+              <div className="evidence-list pdp-claim-list">
+                {supportingClaims.map((claim) => (
+                  <p key={claim.copy}>{claim.copy}</p>
+                ))}
+              </div>
+            ) : null}
+          </article>
+
+          <article className="pdp-detail-card">
             <span>Directions</span>
+            <h3>How to use</h3>
             <p>{product.usageDirections}</p>
-          </div>
-        </div>
-      </section>
+          </article>
 
-      <section className="pdp-evidence dossier-evidence">
-        <div>
-          <h2>Why it is in the edit</h2>
-          <p>Selected for cosmetic appearance, feel, freshness, softness, comfort, and routine fit, with product details kept close to the buy box.</p>
-        </div>
-        <div className="evidence-list">
-          {product.benefitClaims.map((claim) => (
-            <article key={claim.copy}>
-              <strong>{claim.copy}</strong>
-              <span>Editor note</span>
-            </article>
-          ))}
-        </div>
-      </section>
+          <article className="pdp-detail-card">
+            <span>Warnings</span>
+            <div className="pdp-card-title">
+              <ShieldCheck size={18} />
+              <h3>Before use</h3>
+            </div>
+            <ul>{product.warnings.map((item) => <li key={item}>{item}</li>)}</ul>
+          </article>
 
-      <section className="ingredient-grid dossier-ingredients">
-        <div>
-          <h2>Ingredient snapshot</h2>
-          <p>Full INCI, key ingredient purpose, usage, warnings, allergen notes, and batch details before purchase.</p>
-          <div className="inci-list">
-            {product.inci.map((item) => <span key={item}>{item}</span>)}
-          </div>
-        </div>
-        <div className="ingredient-cards">
-          <article>
+          <article className="pdp-detail-card pdp-detail-card-wide">
+            <span>Ingredient snapshot</span>
+            <h3>Full INCI</h3>
+            <div className="inci-list">
+              {product.inci.map((item) => <span key={item}>{item}</span>)}
+            </div>
+          </article>
+
+          <article className="pdp-detail-card">
             <span>Formula</span>
-            <strong>{product.format}</strong>
+            <div className="pdp-card-title">
+              <FlaskConical size={18} />
+              <h3>{product.format}</h3>
+            </div>
             <p>{product.scent} / {product.size}</p>
+            <dl className="pdp-compact-list">
+              {product.ingredients.map((ingredient) => (
+                <div key={`${ingredient.name}-${ingredient.inci}`}>
+                  <dt>{ingredient.purpose}</dt>
+                  <dd>{ingredient.name} / {ingredient.inci}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
-          {product.ingredients.map((ingredient) => (
-            <article key={`${ingredient.name}-${ingredient.inci}`}>
-              <span>{ingredient.purpose}</span>
-              <strong>{ingredient.name}</strong>
-              <p>{ingredient.inci}</p>
-            </article>
-          ))}
-          {Object.entries(product.specs).map(([name, value]) => (
-            <article key={name}>
-              <span>{name.replace(/([A-Z])/g, ' $1')}</span>
-              <strong>{String(value)}</strong>
-              <p>Used as a storefront product signal.</p>
-            </article>
-          ))}
-          <article>
-            <span>Allergen notes</span>
-            <strong>{product.allergens.join(', ')}</strong>
-            <p>Review the full INCI before use if sensitivities are known.</p>
+
+          <article className="pdp-detail-card">
+            <span>Storefront signals</span>
+            <h3>Specs</h3>
+            <dl className="pdp-compact-list">
+              <div><dt>SKU</dt><dd>{selectedVariant.sku}</dd></div>
+              {Object.entries(product.specs).map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name.replace(/([A-Z])/g, ' $1')}</dt>
+                  <dd>{String(value)}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
-          <article>
-            <span>Batch</span>
-            <strong>{product.batchTraceability.madeFor}</strong>
-            <p>{product.batchTraceability.lotCodeRequired ? 'Lot code required for support intake.' : 'Lot code optional for support intake.'}</p>
+
+          <article className="pdp-detail-card">
+            <span>Allergen and batch</span>
+            <h3>Batch traceability</h3>
+            <p>{product.allergens.join(', ')} Review the full INCI before use if sensitivities are known.</p>
+            <dl className="pdp-compact-list">
+              <div><dt>Made for</dt><dd>{product.batchTraceability.madeFor}</dd></div>
+              <div><dt>PAO</dt><dd>{product.batchTraceability.pao}</dd></div>
+              <div><dt>Lot code</dt><dd>{product.batchTraceability.lotCodeRequired ? 'Required for support intake' : 'Optional for support intake'}</dd></div>
+            </dl>
           </article>
         </div>
       </section>
 
-      <section className="label-reference-panel" aria-label={`${product.title} label reference`}>
+      <section className="label-reference-panel" aria-label={`${product.title} studio label card`}>
         <div>
-          <span>Label reference</span>
-          <h2>Packaging details, kept secondary.</h2>
-          <p>The main shopping image stays polished and consistent. The label reference remains available here for shoppers who want to check packaging context before checkout.</p>
+          <span>Studio label card</span>
+          <h2>Product details, kept secondary.</h2>
+          <p>The main shopping image stays polished and consistent. This static label card summarizes ingredient and routine details for comparison before checkout.</p>
         </div>
         <ProductMedia
           src={product.labelImage.src}

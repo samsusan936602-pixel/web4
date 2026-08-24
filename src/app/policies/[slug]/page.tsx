@@ -42,7 +42,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
           <aside className="policy-summary-card">
             <span>At a glance</span>
             <strong>{policy.sections.length} sections</strong>
-            <p>Review the current storefront policy sections below. Final legal review is required before real commerce is enabled.</p>
+            <p>Review the storefront policy sections below before placing an order or submitting a request.</p>
           </aside>
         </div>
         <div className="policy-meta">{policy.meta.map((item: string) => <span key={item}>{item}</span>)}</div>
@@ -56,7 +56,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
         <div className="policy-content">
           <div className="policy-support-note">
             <strong>Need help?</strong>
-            <p>Use the action center or contact page for browser-only requests while the storefront remains static. No form on this page transmits personal information.</p>
+            <p>Use the action center or contact page for support, privacy, returns, product issue, or rights-related requests.</p>
           </div>
           <div className="policy-sections">
             {policy.sections.map((section: { heading: string; body: string; items?: string[] }) => (

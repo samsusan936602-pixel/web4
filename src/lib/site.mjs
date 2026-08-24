@@ -1,6 +1,6 @@
 import { brand } from './catalog.mjs';
 
-const fallbackUrl = 'https://aurelia-labs.example';
+const fallbackUrl = 'https://makelora.com';
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || fallbackUrl).replace(/\/$/, '');
 
@@ -23,7 +23,7 @@ export function pageTitle(title) {
  */
 
 /**
- * Build consistent page metadata for static storefront routes.
+ * Build consistent page metadata for storefront routes.
  * @param {BaseMetadataInput} [input]
  */
 export function baseMetadata({ title, description, path = '/', image = '/images/hero-clinical.png', type = 'website' } = {}) {

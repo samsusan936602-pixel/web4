@@ -28,7 +28,7 @@ export default function GuidesIndexPage() {
         </aside>
       </header>
 
-      <section className="guide-index-grid" aria-label="Aurelia Labs guide library">
+      <section className="guide-index-grid" aria-label="ORSC MAKEYON guide library">
         {guides.map((guide) => (
           <a href={`/guides/${guide.slug}`} key={guide.slug} className="guide-card">
             <span>{guide.kind}</span>

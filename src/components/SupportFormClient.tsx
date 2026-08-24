@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { MailCheck, MessageCircle } from 'lucide-react';
-import { products } from '@/lib/catalog.mjs';
+import { brand, products } from '@/lib/catalog.mjs';
 import {
   SUPPORT_REQUEST_STORAGE_KEY,
   buildSupportRequestDraft,
@@ -30,6 +30,8 @@ export default function SupportFormClient() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendMessage, setSendMessage] = useState('');
 
   function update(key: keyof typeof draft, value: string | boolean) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -41,7 +43,7 @@ export default function SupportFormClient() {
     setSaved(false);
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const validation = validateSupportRequestDraft(draft);
     if (!validation.ok) {
@@ -51,7 +53,16 @@ export default function SupportFormClient() {
     }
     window.localStorage.setItem(SUPPORT_REQUEST_STORAGE_KEY, JSON.stringify(buildSupportRequestDraft(draft)));
     setErrors({});
-    setSaved(true);
+    setSending(true);
+    setSendMessage('');
+    const response = await fetch('/api/support/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(draft)
+    }).then((result) => result.json()).catch(() => ({ ok: false, message: 'Support email is temporarily unavailable.' }));
+    setSending(false);
+    setSaved(Boolean(response.ok));
+    setSendMessage(response.message || '');
   }
 
   return (
@@ -59,7 +70,7 @@ export default function SupportFormClient() {
       <div className="commerce-panel account-welcome">
         <span className="contract-label">Contact</span>
         <h1>How can we help?</h1>
-        <p>Send a browser-only support request while the storefront remains static. Live support routing will be connected before real commerce is enabled.</p>
+        <p>Send customer care a product, order, returns, privacy, accessibility, product quality, or rights-related request.</p>
       </div>
       <div className="account-panels">
         <form className="commerce-panel account-form" onSubmit={submit}>
@@ -76,15 +87,15 @@ export default function SupportFormClient() {
             {products.slice(0, 50).map((product) => <option key={product.id} value={product.variants[0].sku}>{product.title}</option>)}
           </select></label>
           <label className="wide-field">Message<textarea value={draft.message} onChange={(event) => update('message', event.target.value)} placeholder="Tell us what you need help with." aria-invalid={Boolean(errors.message)} /></label>
-          <label className="checkbox-row wide-field"><input type="checkbox" checked={draft.privacyNoticeAccepted} onChange={(event) => update('privacyNoticeAccepted', event.target.checked)} /> I understand this static form saves the request in this browser only.</label>
+          <label className="checkbox-row wide-field"><input type="checkbox" checked={draft.privacyNoticeAccepted} onChange={(event) => update('privacyNoticeAccepted', event.target.checked)} /> I reviewed the privacy notice for this request.</label>
           {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
-          <p className="static-flow-note">No support request is transmitted from this static storefront.</p>
-          <button type="submit" className="primary">Save support request</button>
-          {saved ? <p className="form-success"><MailCheck size={15} /> Support request saved in this browser.</p> : null}
+          <p className="static-flow-note">You can also call {brand.phoneNumber} for customer care.</p>
+          <button type="submit" className="primary" disabled={sending}>{sending ? 'Sending…' : 'Send support request'}</button>
+          {sendMessage ? <p className={saved ? 'form-success' : 'form-error-list'}>{saved ? <MailCheck size={15} /> : null} {sendMessage}</p> : null}
         </form>
         <aside className="commerce-panel">
           <h2>Response expectations</h2>
-          <p>After launch, customer care expects to acknowledge most messages within 2 business days. Privacy, accessibility, rights, and product quality requests may require extra review.</p>
+          <p>Customer care aims to acknowledge most messages within 2 business days. Privacy, accessibility, rights, and product quality requests may require extra review.</p>
           <a className="secondary" href="/help">Browse help center</a>
         </aside>
       </div>

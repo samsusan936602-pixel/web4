@@ -49,7 +49,7 @@ function PrivacyCenter() {
       <div>
         <ShieldCheck size={22} />
         <h2>Privacy preference center</h2>
-        <p>Preferences stay in this browser on the static storefront. Live consent will sync through secure privacy services before real commerce is enabled.</p>
+        <p>Manage analytics, marketing, preference storage, and sale or sharing opt-out choices for this device.</p>
       </div>
       <div className="preference-grid">
         {[
@@ -71,9 +71,9 @@ function PrivacyCenter() {
         ))}
       </div>
       <code>{draft.endpoint} / {shopifyDraft.loadingPattern}</code>
-      {prefs.gpcSignal ? <p className="form-success">Global Privacy Control is represented in this browser-only consent payload.</p> : null}
+      {prefs.gpcSignal ? <p className="form-success">Global Privacy Control is represented in this preference payload.</p> : null}
       <button type="button" className="primary" onClick={savePrefs}>Save privacy choices</button>
-      {saved ? <p className="form-success"><Check size={15} /> Privacy choices saved in this browser.</p> : null}
+      {saved ? <p className="form-success"><Check size={15} /> Privacy choices saved.</p> : null}
     </section>
   );
 }
@@ -105,7 +105,7 @@ function AdverseEventForm() {
     }
     window.localStorage.setItem(DEMO_ADVERSE_EVENT_STORAGE_KEY, JSON.stringify(report));
     setErrors({});
-    setMessage('Product issue report saved in this browser. Live reporting requires secure support intake and quality review.');
+    setMessage('Product issue report prepared for customer care review.');
   }
 
   return (
@@ -113,7 +113,7 @@ function AdverseEventForm() {
       <div>
         <Siren size={22} />
         <h2>Product issue report</h2>
-        <p>Collects the information customer care needs before secure support routing is enabled.</p>
+        <p>Collects the information customer care needs for quality review and follow-up.</p>
       </div>
       <div className="policy-form-grid">
         <label>Product
@@ -129,7 +129,7 @@ function AdverseEventForm() {
         <label>Date used<input type="date" value={draft.dateUsed} onChange={(event) => update('dateUsed', event.target.value)} /></label>
         <label>Email<input value={draft.email} onChange={(event) => update('email', event.target.value)} placeholder="care@example.com" /></label>
         <label className="wide-field">Description<textarea value={draft.description} onChange={(event) => update('description', event.target.value)} placeholder="Describe what happened and when." /></label>
-        <label className="checkbox-row wide-field"><input type="checkbox" checked={draft.privacyNoticeAccepted} onChange={(event) => update('privacyNoticeAccepted', event.target.checked)} /> I reviewed the privacy notice for this browser-only intake.</label>
+        <label className="checkbox-row wide-field"><input type="checkbox" checked={draft.privacyNoticeAccepted} onChange={(event) => update('privacyNoticeAccepted', event.target.checked)} /> I reviewed the privacy notice for this intake.</label>
       </div>
       {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
       <button type="button" className="primary" onClick={save}>Save product issue report</button>
@@ -142,7 +142,7 @@ function ReturnPreview() {
   return (
     <section className="policy-action-panel">
       <h2>Return request preview</h2>
-      <p>Return eligibility depends on hygiene review, order status, and support approval. This static storefront routes customers to account order history first.</p>
+      <p>Return eligibility depends on hygiene review, order status, item condition, and support approval.</p>
       <a className="primary" href="/account">Open account</a>
     </section>
   );
@@ -163,8 +163,8 @@ function ContactPreview({ slug }: { slug: string }) {
         <label>Topic<select><option>Product question</option><option>Order support</option><option>Compliance request</option></select></label>
         <label className="wide-field">Message<textarea placeholder="Tell us what you need help with." /></label>
       </div>
-      <button type="button" className="primary" onClick={() => setSent(true)}>Save support request</button>
-      {sent ? <p className="form-success">Support request saved in this browser. Live support routing is not active on the static storefront.</p> : null}
+      <button type="button" className="primary" onClick={() => setSent(true)}>Prepare support request</button>
+      {sent ? <p className="form-success">Support request prepared.</p> : null}
     </section>
   );
 }

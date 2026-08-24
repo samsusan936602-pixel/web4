@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { categoryLandings, policies, products } from '../../src/lib/catalog.mjs';
 import { guides, ingredientGlossary } from '../../src/lib/content.mjs';
@@ -13,13 +14,24 @@ test('metadata helper accepts page title and clean beauty description overrides'
     image: '/images/hero-clinical.png'
   });
 
-  assert.equal(pageTitle('Checkout'), 'Checkout | AURELIA LABS');
-  assert.equal(pageTitle(), 'AURELIA LABS | Clean Clinical Beauty Storefront');
-  assert.equal(metadata.title, 'Checkout | AURELIA LABS');
+  assert.equal(pageTitle('Checkout'), 'Checkout | ORSC MAKEYON');
+  assert.equal(pageTitle(), 'ORSC MAKEYON | Clean Clinical Beauty Storefront');
+  assert.equal(metadata.title, 'Checkout | ORSC MAKEYON');
   assert.equal(metadata.description, 'Static checkout.');
   assert.equal(metadata.alternates.canonical, absoluteUrl('/checkout'));
   assert.equal(metadata.openGraph.description, 'Static checkout.');
   assert.equal(metadata.twitter.card, 'summary_large_image');
+});
+
+test('contact and footer render company details from the shared brand record', () => {
+  const contactPage = readFileSync('src/app/contact/page.tsx', 'utf8');
+  const storefrontClient = readFileSync('src/components/StorefrontClient.tsx', 'utf8');
+  assert.ok(contactPage.includes("import { brand } from '@/lib/catalog.mjs'"));
+  for (const field of ['legalName', 'entityId', 'entityType', 'jurisdiction', 'mailingAddress', 'phoneNumber']) {
+    assert.ok(contactPage.includes(`brand.${field}`), `contact page should render brand.${field}`);
+  }
+  assert.ok(storefrontClient.includes('{brand.legalName}'));
+  assert.ok(storefrontClient.includes('href="tel:+18602135468"'));
 });
 
 test('sitemap includes guide and ingredient content routes', () => {
@@ -49,6 +61,12 @@ test('sitemap includes all static commerce routes, categories, products, and pol
   for (const policy of policies) {
     assert.ok(urls.has(absoluteUrl(`/policies/${policy.slug}`)), `${policy.slug} policy missing from sitemap`);
   }
-  assert.equal(products.length, 150);
+  assert.ok(products.length >= 120);
   assert.equal(categoryLandings.length, 6);
+});
+
+test('storefront product count copy is derived from the current catalog', () => {
+  const storefrontClient = readFileSync('src/components/StorefrontClient.tsx', 'utf8');
+  assert.equal(storefrontClient.includes('150 products'), false);
+  assert.ok(storefrontClient.includes('{products.length} products'));
 });

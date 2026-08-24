@@ -5,7 +5,7 @@ import { baseMetadata } from '@/lib/site.mjs';
 
 export const metadata: Metadata = baseMetadata({
   title: 'Order Lookup',
-  description: 'Look up browser-saved order review details for the static AURELIA LABS storefront.',
+  description: 'Look up ORSC MAKEYON order details and return options.',
   path: '/orders'
 }) as Metadata;
 

@@ -41,7 +41,7 @@ test('normalizes Open Beauty Facts products into audited real-image source recor
   assert.equal(record.images[0].sourceUrl, rawCleanser.url);
   assert.equal(record.images[0].width, 1200);
   assert.ok(record.inci.includes('Glycerin'));
-  assert.equal(record.collection, 'Aurelia Beauty Edit');
+  assert.equal(record.collection, 'ORSC MAKEYON Beauty Edit');
   assert.equal(record.benefitClaims[0].evidenceLevel, 'manual_review');
   assert.equal(record.batchTraceability.madeFor, 'CeraVe');
 });

@@ -1,4 +1,5 @@
 import { evaluateImageQuality } from './image-quality.mjs';
+import { cleanCatalogRecord, cleanDescription } from './catalog-copy.mjs';
 
 const REQUIRED_FIELDS = [
   'productId',
@@ -44,6 +45,14 @@ function objectList(value) {
 
 function slugify(value) {
   return clean(value).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function identityToken(value) {
+  return clean(value).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '');
+}
+
+function identityWords(value) {
+  return clean(value).toLowerCase().replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(Boolean);
 }
 
 function uniqueSlug(base, usedSlugs) {
@@ -110,11 +119,45 @@ function normalizeBatchTraceability(record) {
   return {
     lotCodeRequired: batch.lotCodeRequired !== false,
     pao: clean(batch.pao) || '12M',
-    madeFor: storefrontVendor(batch.madeFor) || 'Aurelia Labs, Inc.'
+    madeFor: storefrontVendor(batch.madeFor) || 'ORSC MAKEYON INC'
   };
 }
 
 const IMAGE_ROLES = new Set(['packshot', 'lifestyle', 'label_reference', 'texture']);
+const IDENTITY_CHECK_LICENSES = new Set(['public_ecommerce_image']);
+const GENERIC_IDENTITY_WORDS = new Set([
+  'and',
+  'the',
+  'with',
+  'for',
+  'skin',
+  'care',
+  'product',
+  'products',
+  'original',
+  'dry',
+  'normal',
+  'sensitive',
+  'daily',
+  'body',
+  'face',
+  'facial',
+  'cream',
+  'gel',
+  'lotion',
+  'serum',
+  'cleanser',
+  'moisturizer',
+  'moisturiser',
+  'shampoo',
+  'deodorant',
+  'spray',
+  'stick',
+  'roll',
+  'ml',
+  'oz',
+  'fl'
+]);
 
 function normalizeImageRole(image = {}, index = 0) {
   const explicit = clean(image.imageRole);
@@ -142,20 +185,12 @@ function productRejection(id, reasons) {
 }
 
 function storefrontDescription(record) {
-  const title = storefrontText(record.title);
-  const vendor = storefrontVendor(record.vendor);
-  const format = clean(record.format).toLowerCase() || 'formula';
-  const scent = clean(record.scent).toLowerCase();
-  const size = clean(record.size);
-  const category = clean(record.category).toLowerCase() || 'beauty';
-  const vendorPhrase = vendor && !title.toLowerCase().startsWith(vendor.toLowerCase()) ? `${vendor} ` : '';
-  const details = [size, scent].filter(Boolean).join(', ');
-  return `${vendorPhrase}${title} is a ${format} in the ${category} edit${details ? ` with ${details}` : ''}. Chosen for routine fit, texture, and clear label review.`;
+  return cleanDescription(record);
 }
 
 function storefrontCollection(value) {
   const collection = clean(value);
-  if (/open beauty facts/i.test(collection)) return 'Aurelia Beauty Edit';
+  if (/open beauty facts/i.test(collection)) return 'ORSC MAKEYON Beauty Edit';
   if (!collection) return 'Clinical Beauty Edit';
   return collection.replace(/\s+Preview$/i, ' Edit');
 }
@@ -169,6 +204,44 @@ function storefrontSpecs(value) {
   return Object.fromEntries(Object.entries(specs).map(([key, entry]) => [key, typeof entry === 'string' ? storefrontText(entry) : entry]));
 }
 
+function barcodeSignals(record) {
+  return [
+    record.sku,
+    record.productId,
+    record.specs?.barcode,
+    ...(Array.isArray(record.variants) ? record.variants.map((variant) => variant.sku) : [])
+  ]
+    .map((value) => clean(value).replace(/\D/g, ''))
+    .filter((value) => value.length >= 8);
+}
+
+function hasMatchingImageIdentity(record, image) {
+  if (!IDENTITY_CHECK_LICENSES.has(clean(image.licenseStatus))) return true;
+
+  const sourceIdentity = identityToken([
+    image.sourceUrl,
+    image.sourcePageUrl,
+    image.sourceDomain,
+    image.candidateStatus,
+    image.reviewNote
+  ].join(' '));
+  const localAssetIdentity = identityToken(image.src);
+
+  if (!sourceIdentity) return false;
+
+  const vendor = identityToken(record.vendor);
+  if (vendor.length >= 4 && sourceIdentity.includes(vendor)) return true;
+
+  for (const barcode of barcodeSignals(record)) {
+    if (sourceIdentity.includes(barcode) || localAssetIdentity.includes(barcode)) return true;
+  }
+
+  const titleWords = identityWords(record.title)
+    .filter((word) => word.length >= 4 && !GENERIC_IDENTITY_WORDS.has(word));
+  const matchingTitleWords = titleWords.filter((word) => sourceIdentity.includes(identityToken(word)));
+  return matchingTitleWords.length >= 2;
+}
+
 export function normalizeSourceProducts(records = [], options = {}) {
   const now = clean(options.now) || new Date().toISOString();
   const products = [];
@@ -180,7 +253,8 @@ export function normalizeSourceProducts(records = [], options = {}) {
   const rejections = [];
   const missingFields = [];
 
-  for (const record of Array.isArray(records) ? records : []) {
+  for (const rawRecord of Array.isArray(records) ? records : []) {
+    const record = cleanCatalogRecord(rawRecord);
     const requiredMissing = missingRequiredFields(record);
     const reasons = requiredMissing.map((field) => `missing_${field}`);
     const productSku = clean(record.sku);
@@ -208,6 +282,11 @@ export function normalizeSourceProducts(records = [], options = {}) {
 
       if (!evaluated.ok) {
         imageFailures.push(...evaluated.reasons);
+        continue;
+      }
+
+      if (!hasMatchingImageIdentity(rawRecord, evaluated.normalized)) {
+        imageFailures.push('image_identity_mismatch');
         continue;
       }
 
@@ -321,7 +400,7 @@ export function normalizeSourceProducts(records = [], options = {}) {
           backgroundSize: 'contain'
       })),
       specs,
-      seoTitle: clean(record.seoTitle).replace(/^Open Beauty Facts product\s+/i, '') || `${storefrontText(record.title)} | Aurelia Labs`,
+      seoTitle: clean(record.seoTitle).replace(/^Open Beauty Facts product\s+/i, '') || `${storefrontText(record.title)} | ORSC MAKEYON`,
       seoDescription: storefrontDescription(record),
       badges,
       tags,

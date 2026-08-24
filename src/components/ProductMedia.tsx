@@ -9,16 +9,18 @@ type ProductMediaProps = {
 };
 
 export default function ProductMedia({ src, alt, imagePosition = 'center', backgroundSize = 'cover', className = '' }: ProductMediaProps) {
-  const isCatalogProduct = src.includes('/images/products/open-beauty-facts/');
+  const isCatalogProduct = src.includes('/images/products/real/');
   const displaySize = isCatalogProduct && backgroundSize === 'cover' ? 'contain' : backgroundSize;
-  const style: CSSProperties = {
+  const imageStyle: CSSProperties = {
     backgroundImage: `url(${src})`,
     backgroundPosition: imagePosition,
     backgroundSize: displaySize
   };
 
   return (
-    <span className={`product-media ${className}`} role="img" aria-label={alt} style={style}>
+    <span className={`product-media ${className}`} role="img" aria-label={alt}>
+      <span className="product-media-stage" aria-hidden="true" />
+      <span className="product-media-image" aria-hidden="true" style={imageStyle} />
       <span className="sr-only">{alt}</span>
     </span>
   );

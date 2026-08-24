@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -73,7 +73,7 @@ function sourceProduct(overrides = {}) {
     batchTraceability: {
       lotCodeRequired: true,
       pao: '12M',
-      madeFor: 'Aurelia Labs, Inc.'
+      madeFor: 'ORSC MAKEYON INC'
     },
     sku: 'AUR-CLN-QGC-150',
     price: 28,
@@ -104,7 +104,7 @@ function sourceProduct(overrides = {}) {
       texture: 'Clear gel',
       packaging: 'Recyclable pump bottle'
     },
-    seoTitle: 'Quiet Gel Cleanser | Aurelia Labs',
+    seoTitle: 'Quiet Gel Cleanser | ORSC MAKEYON',
     seoDescription: 'A low-foam daily gel cleanser for a fresh, comfortable skin feel.',
     sourceUrl: 'internal://aurelia-labs/demo-feed/quiet-gel-cleanser',
     sourceDomain: 'aurelia-labs.local',
@@ -185,6 +185,66 @@ test('rejects products with missing required fields or too few approved images',
   assert.equal(report.rejectedCount, 1);
   assert.deepEqual(report.rejections[0].reasons, ['missing_title', 'too_few_approved_images']);
   assert.deepEqual(report.missingFields[0].fields, ['title']);
+});
+
+test('rejects public ecommerce images when their identity does not match the product', () => {
+  const mismatchedImages = validImages.map((image, index) => ({
+    ...image,
+    src: `/images/products/real/cerave-hydrating-cleanser-${index}.png`,
+    alt: 'Ponds dry skin cream product packshot',
+    sourceUrl: `https://ponds.us/cdn/shop/files/dry-skin-cream-${index}.png`,
+    sourcePageUrl: 'https://ponds.us/products/dry-skin-cream',
+    sourceDomain: 'ponds.us',
+    licenseStatus: 'public_ecommerce_image',
+    imageHash: `ponds-cerave-mismatch-${index}`
+  }));
+
+  const { products, report } = normalizeSourceProducts([
+    sourceProduct({
+      productId: 'OBF-CLN-3337875597180',
+      slug: 'cerave-hydrating-cleanser-3337875597180',
+      title: 'CeraVe Hydrating Cleanser',
+      vendor: 'CeraVe',
+      sku: 'OBF-3337875597180',
+      images: mismatchedImages
+    })
+  ], { now: '2026-07-06T08:00:00.000Z' });
+
+  assert.equal(products.length, 0);
+  assert.equal(report.importedCount, 0);
+  assert.equal(report.rejectedCount, 1);
+  assert.ok(report.rejections[0].reasons.includes('image_identity_mismatch'));
+  assert.ok(report.rejections[0].reasons.includes('too_few_approved_images'));
+});
+
+test('rejects raw source photos that are not product-only storefront assets', () => {
+  const rawSourceImages = validImages.map((image, index) => ({
+    ...image,
+    src: `/images/products/open-beauty-facts/upandup-original-dry-skin-moisturizer-0371661822677-${index}.jpg`,
+    alt: 'Up&Up original dry skin moisturizer bottle photo',
+    sourceUrl: `https://world.openbeautyfacts.org/images/products/037/166/182/2677/front_${index}.jpg`,
+    sourcePageUrl: 'https://world.openbeautyfacts.org/product/0371661822677',
+    sourceDomain: 'world.openbeautyfacts.org',
+    licenseStatus: 'open_beauty_facts_cc_by_sa',
+    imageHash: `raw-upandup-source-photo-${index}`
+  }));
+
+  const { products, report } = normalizeSourceProducts([
+    sourceProduct({
+      productId: 'OBF-MOI-0371661822677',
+      slug: 'upandup-original-dry-skin-moisturizer-0371661822677',
+      title: 'Up&Up original dry skin moisturizer',
+      vendor: 'Up&Up',
+      sku: 'OBF-0371661822677',
+      images: rawSourceImages
+    })
+  ], { now: '2026-07-06T08:00:00.000Z' });
+
+  assert.equal(products.length, 0);
+  assert.equal(report.importedCount, 0);
+  assert.equal(report.rejectedCount, 1);
+  assert.ok(report.rejections[0].reasons.includes('raw_source_product_photo'));
+  assert.ok(report.rejections[0].reasons.includes('too_few_approved_images'));
 });
 
 test('reports duplicate SKUs and duplicate image hashes without importing unsafe duplicates', () => {

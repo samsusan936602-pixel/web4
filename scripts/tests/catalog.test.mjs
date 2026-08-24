@@ -5,6 +5,8 @@ import test from 'node:test';
 import {
   ALLOWED_CATEGORIES,
   bannedClaimTerms,
+  brand,
+  formatPrice,
   policies,
   products,
   publicProductForStructuredData
@@ -32,13 +34,32 @@ const requiredPolicySlugs = [
   'intellectual-property'
 ];
 const publicAuditFields = ['sourceUrl', 'sourcePageUrl', 'sourceDomain', 'licenseStatus', 'ingestedAt', 'imageHash', 'qualityScore', 'audit', 'candidateStatus', 'reviewNote'];
+const generatedIllustrationPath = `/images/products/${['studio', 'generated'].join('-')}/`;
+const generatedIllustrationSegment = `/${['studio', 'generated'].join('-')}/`;
+const cleanProductOnlyImagePattern = /^\/images\/products\/real\//;
+
+test('public company record exposes only approved business identity fields', () => {
+  assert.equal(brand.name, 'ORSC MAKEYON');
+  assert.equal(brand.legalName, 'ORSC MAKEYON INC');
+  assert.equal(brand.entityId, '20261739934');
+  assert.equal(brand.entityType, 'Corporation');
+  assert.equal(brand.jurisdiction, 'Colorado');
+  assert.equal(brand.phoneNumber, '860-213-5468');
+  assert.deepEqual(brand.legalAddress, {
+    streetAddress: '1800 Wazee St STE 301',
+    addressLocality: 'Denver',
+    addressRegion: 'CO',
+    postalCode: '80202',
+    addressCountry: 'US'
+  });
+});
 
 function publicImagePath(src) {
   assert.ok(src.startsWith('/'), `image path should be public-root relative: ${src}`);
   return path.join(process.cwd(), 'public', src.slice(1));
 }
 
-test('public catalog only uses approved clean beauty categories with at least 25 products each', () => {
+test('public catalog only uses approved clean beauty categories with enough product depth', () => {
   assert.deepEqual(ALLOWED_CATEGORIES, expectedCategories);
   const counts = new Map(expectedCategories.map((category) => [category, 0]));
 
@@ -48,9 +69,25 @@ test('public catalog only uses approved clean beauty categories with at least 25
   }
 
   for (const [category, count] of counts) {
-    assert.equal(count, 25, `${category} should have exactly 25 products`);
+    assert.ok(count >= 18, `${category} should keep enough clean product-only assets`);
   }
-  assert.equal(products.length, 150, 'beauty catalog should include exactly 150 products');
+  assert.ok(products.length >= 120, 'beauty catalog should keep enough clean products after asset filtering');
+});
+
+test('Dove 50 ml test product is priced at USD 6.99', () => {
+  const product = products.find((item) => item.variants.some((variant) => variant.sku === 'OBF-80466468'));
+  assert.ok(product, 'Dove test product should remain in the public catalog');
+  assert.equal(product.currency, 'USD');
+  assert.equal(product.price, 6.99);
+  assert.equal(product.variants.length, 1);
+  assert.equal(product.variants[0].price, 6.99);
+  assert.equal(product.compareAtPrice, 18);
+  assert.equal(product.variants[0].compareAtPrice, 18);
+});
+
+test('USD formatting preserves cents without adding zeros to whole-dollar prices', () => {
+  assert.equal(formatPrice(6.99), '$6.99');
+  assert.equal(formatPrice(18), '$18');
 });
 
 test('beauty products expose formula fields and approved internal audit images', () => {
@@ -158,15 +195,22 @@ test('structured product data uses real product vendor when present', () => {
 
 test('public storefront catalog excludes internal audit fields', () => {
   const serialized = JSON.stringify(products);
+  const lowerSerialized = serialized.toLowerCase();
 
   for (const field of publicAuditFields) {
     assert.equal(serialized.includes(field), false, `public catalog should not include ${field}`);
   }
+  for (const term of ['demo', 'backend', 'supplier', 'source', 'audit', 'review']) {
+    assert.equal(lowerSerialized.includes(term), false, `public catalog should not include private term ${term}`);
+  }
   assert.equal(serialized.includes('internal://'), false);
   assert.equal(products[0].images[0].src, internalProducts[0].images[0].src);
+  assert.ok(internalProducts[0].images[0].sourceUrl, 'internal catalog keeps image source attribution');
+  assert.match(products[0].images[0].src, cleanProductOnlyImagePattern);
+  assert.equal(serialized.includes(generatedIllustrationPath), false, 'public catalog must not use illustrative generated images');
 });
 
-test('public catalog exposes primary and label images without internal source metadata', () => {
+test('public catalog exposes real high-resolution product images without internal source metadata', () => {
   for (const product of products) {
     assert.ok(product.vendor, `${product.slug} should keep the real product vendor`);
     assert.ok(product.primaryImage, `${product.slug} needs primaryImage`);
@@ -174,12 +218,15 @@ test('public catalog exposes primary and label images without internal source me
     assert.equal(product.image, product.primaryImage.src, `${product.slug} legacy image should mirror primaryImage`);
     assert.ok(['packshot', 'lifestyle', 'texture'].includes(product.primaryImage.imageRole), `${product.slug} primaryImage needs a storefront role`);
     assert.equal(product.labelImage.imageRole, 'label_reference', `${product.slug} labelImage should be label_reference`);
-    assert.ok(product.primaryImage.src.startsWith('/images/products/'), `${product.slug} should use local product imagery`);
-    assert.ok(product.labelImage.src.startsWith('/images/products/open-beauty-facts/'), `${product.slug} should keep Open Beauty Facts label fallback`);
+    assert.match(product.primaryImage.src, cleanProductOnlyImagePattern, `${product.slug} should use a clean product-only image`);
+    assert.match(product.labelImage.src, cleanProductOnlyImagePattern, `${product.slug} should use a clean product-only label/detail image`);
 
     const publicImages = [product.primaryImage, product.labelImage, ...(product.images || []), ...(product.gallery || [])];
     for (const image of publicImages) {
       const serialized = JSON.stringify(image);
+      assert.equal(image.src.includes(generatedIllustrationSegment), false, `${product.slug} public image should not use generated illustrations`);
+      assert.match(image.src, /\.(jpe?g|png|webp)$/i, `${product.slug} public image should be a downloaded raster product photo`);
+      assert.ok(Math.max(Number(image.width) || 0, Number(image.height) || 0) >= 900, `${product.slug} public image should be high resolution`);
       for (const field of publicAuditFields) {
         assert.equal(serialized.includes(field), false, `${product.slug} public image should not include ${field}`);
       }

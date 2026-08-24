@@ -42,7 +42,7 @@ export default function AccountClient() {
   const [message, setMessage] = useState('');
   const [orders, setOrders] = useState<any[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [address, setAddress] = useState('100 Aurelia Way, Los Angeles, CA 90001');
+  const [address, setAddress] = useState('1800 Wazee St STE 301, Denver, CO 80202');
   const [privacyRequest, setPrivacyRequest] = useState('No active privacy request.');
   const [returnReason, setReturnReason] = useState('');
   const [returnMessage, setReturnMessage] = useState('No return request queued.');
@@ -60,7 +60,7 @@ export default function AccountClient() {
     if (Array.isArray(savedWishlist)) setWishlist(savedWishlist);
     if (savedAddress) setAddress(savedAddress);
     if (savedPrivacy) setPrivacyRequest(savedPrivacy.message);
-    if (savedReturn) setReturnMessage('Browser-only return request saved.');
+    if (savedReturn) setReturnMessage('Return request prepared.');
   }, []);
 
   const wishlistProducts = useMemo(() => wishlist.map((id) => products.find((product) => product.id === id)).filter(Boolean), [wishlist]);
@@ -82,13 +82,13 @@ export default function AccountClient() {
       return;
     }
     if (mode === 'recovery') {
-      setMessage('Recovery instructions prepared for this browser. Live accounts will use secure email authentication.');
+      setMessage('Recovery instructions prepared.');
       return;
     }
     const nextSession = buildDemoSession(draft);
     window.localStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(nextSession));
     setSession(nextSession);
-    setMessage('Account saved in this browser.');
+    setMessage('Account details prepared.');
     setErrors({});
   }
 
@@ -100,11 +100,11 @@ export default function AccountClient() {
 
   function saveAddress() {
     window.localStorage.setItem(DEMO_ADDRESS_STORAGE_KEY, JSON.stringify(address));
-    setMessage('Address saved in this browser.');
+    setMessage('Address saved.');
   }
 
   function requestPrivacyAction() {
-    const request = { message: 'Browser-only privacy request saved for review.', createdAt: new Date().toISOString() };
+    const request = { message: 'Privacy request prepared for review.', createdAt: new Date().toISOString() };
     window.localStorage.setItem(DEMO_PRIVACY_REQUEST_STORAGE_KEY, JSON.stringify(request));
     setPrivacyRequest(`${request.message} Created ${new Date(request.createdAt).toLocaleDateString()}.`);
   }
@@ -124,11 +124,11 @@ export default function AccountClient() {
       orderNumber: firstOrder.orderNumber,
       reason: returnReason,
       email: session?.email,
-      notes: 'Static storefront return request. Eligibility will be reviewed when commerce is enabled.'
+      notes: 'Return request prepared for support review.'
     });
     window.localStorage.setItem(DEMO_RETURN_REQUEST_STORAGE_KEY, JSON.stringify(request));
     setReturnErrors({});
-    setReturnMessage('Browser-only return request saved. Support will review hygiene, order status, and final eligibility when commerce is enabled.');
+    setReturnMessage('Return request prepared. Support will review hygiene, order status, and final eligibility.');
   }
 
   if (!session) {
@@ -137,7 +137,7 @@ export default function AccountClient() {
         <div className="commerce-panel account-auth-panel">
           <span className="contract-label">Customer account</span>
           <h1>{mode === 'register' ? 'Create account.' : mode === 'recovery' ? 'Recover access.' : 'Welcome back.'}</h1>
-          <p>This static storefront keeps account activity in this browser. Live customer accounts will connect through secure customer authentication before real orders are enabled.</p>
+          <p>Use your customer account to review profile details, addresses, orders, returns, saved products, and privacy requests.</p>
           <div className="account-mode-tabs">
             {(['login', 'register', 'recovery'] as Mode[]).map((item) => (
               <button type="button" key={item} className={mode === item ? 'active' : ''} onClick={() => {
@@ -156,17 +156,16 @@ export default function AccountClient() {
             ) : null}
             <label>Email<input value={draft.email} onChange={(event) => updateDraft('email', event.target.value)} placeholder="customer@example.com" aria-invalid={Boolean(errors.email)} /></label>
             {mode !== 'recovery' ? <label>Password<input type="password" value={draft.password} onChange={(event) => updateDraft('password', event.target.value)} aria-invalid={Boolean(errors.password)} /></label> : null}
-            {mode === 'register' ? <label className="checkbox-row"><input type="checkbox" checked={draft.marketingOptIn} onChange={(event) => updateDraft('marketingOptIn', event.target.checked)} /> Email launch notes and product education.</label> : null}
+            {mode === 'register' ? <label className="checkbox-row"><input type="checkbox" checked={draft.marketingOptIn} onChange={(event) => updateDraft('marketingOptIn', event.target.checked)} /> Email product notes and routine education.</label> : null}
             {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
             {message ? <p className="form-success">{message}</p> : null}
-            <p className="static-flow-note">No account is created on a server from this static storefront.</p>
             <button type="submit" className="primary">{mode === 'recovery' ? 'Prepare recovery email' : mode === 'register' ? 'Create account' : 'Sign in'}</button>
           </form>
         </div>
         <aside className="commerce-panel account-trust-panel">
           <UserRound size={26} />
-          <strong>What this portal will show</strong>
-          <p>Profile, orders, returns, addresses, wishlist, and privacy requests. No real customer data leaves the browser.</p>
+          <strong>What this portal shows</strong>
+          <p>Profile details, orders, returns, addresses, wishlist, and privacy request tools stay close to the shopping flow.</p>
         </aside>
       </section>
     );
@@ -177,8 +176,7 @@ export default function AccountClient() {
       <div className="commerce-panel account-welcome">
         <span className="contract-label">Signed in</span>
         <h1>Hello, {session.firstName}.</h1>
-        <p>{session.email} is signed in on this device. Live customer data will use secure customer authentication when commerce is enabled.</p>
-        <p className="static-flow-note">No account is created on a server from this static storefront.</p>
+        <p>{session.email} is signed in on this device.</p>
         {message ? <p className="form-success">{message}</p> : null}
         <button type="button" className="secondary" onClick={logout}><LogOut size={16} /> Log out</button>
       </div>
@@ -193,13 +191,13 @@ export default function AccountClient() {
               <strong>{formatPrice(order.totals.total)}</strong>
               <em>{order.status}</em>
             </div>
-          )) : <p>No browser-saved order reviews yet. Complete checkout to populate this panel.</p>}
+          )) : <p>No orders yet. Complete checkout to populate this panel.</p>}
         </article>
 
         <article className="commerce-panel">
           <RotateCcw size={22} />
           <h2>Returns</h2>
-          <p>Return requests are available after a browser-saved order review. Hygiene review and final approval happen through support when commerce is enabled.</p>
+          <p>Return requests are available after an order is placed. Hygiene review and final approval happen through support.</p>
           <textarea value={returnReason} onChange={(event) => setReturnReason(event.target.value)} aria-label="Return reason" placeholder="Reason for return request" disabled={!orders.length} />
           {Object.values(returnErrors).length ? <div className="form-error-list">{Object.values(returnErrors).map((error) => <span key={error}>{error}</span>)}</div> : null}
           <button type="button" className="secondary" disabled={!orders.length} onClick={requestReturnAction}>Start return request</button>

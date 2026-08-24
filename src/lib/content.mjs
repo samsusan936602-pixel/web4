@@ -100,7 +100,7 @@ export const guides = [
     slug: 'how-to-read-inci',
     title: 'How to read an INCI-led product page',
     kind: 'ingredient',
-    summary: 'A plain-language guide to using INCI lists, ingredient roles, warnings, and vendor fields while shopping the AURELIA LABS catalog.',
+    summary: 'A plain-language guide to using INCI lists, ingredient roles, warnings, and vendor fields while shopping the ORSC MAKEYON catalog.',
     categorySlugs: ['cleansers', 'serums', 'moisturizers', 'body-care'],
     ingredientSlugs: ['glycerin', 'niacinamide', 'panthenol', 'shea-butter'],
     productSlugs: [

@@ -1,4 +1,4 @@
-const categories = [
+﻿const categories = [
   {
     category: 'Cleansers',
     subcategory: 'Gel Cleanser',
@@ -185,7 +185,7 @@ function buildRecord(config, index) {
     batchTraceability: {
       lotCodeRequired: true,
       pao: pick(['6M', '12M', '18M'], index),
-      madeFor: 'Aurelia Labs, Inc.'
+      madeFor: 'ORSC MAKEYON INC'
     },
     sku: skuRoot,
     price: basePrice,
@@ -206,7 +206,7 @@ function buildRecord(config, index) {
       cosmeticUse: config.category,
       demoOrigin: 'Generated owned demo content for local storefront testing'
     },
-    seoTitle: `${title} | Aurelia Labs`,
+    seoTitle: `${title} | ORSC MAKEYON`,
     seoDescription: `${title} for ${concern.join(' and ')} in the ${collection} collection.`,
     sourceUrl: `internal://aurelia-labs/generated-demo/${slug}`,
     sourceDomain: 'aurelia-labs.local',

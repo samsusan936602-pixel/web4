@@ -11,6 +11,14 @@ const shopperFacingFiles = [
   'scripts/ingest/output/products.public.generated.mjs'
 ];
 
+const privateCompanyPhrases = [
+  'ORRIN SCOTT MACKEY',
+  '1 Letterman Drive',
+  '20260708172752-',
+  'routing account',
+  'ACC account'
+];
+
 const engineeringPhrases = [
   'backend-ready',
   'local ingest',
@@ -31,9 +39,18 @@ test('shopper-facing storefront copy avoids engineering preview language', async
   }
 });
 
-test('public catalog descriptions use shopper-facing clinical edit language', () => {
+test('public storefront excludes officer and banking information', async () => {
+  for (const file of shopperFacingFiles) {
+    const contents = await readFile(file, 'utf8');
+    for (const phrase of privateCompanyPhrases) {
+      assert.equal(contents.toLowerCase().includes(phrase.toLowerCase()), false, `${file} should not expose private company phrase "${phrase}"`);
+    }
+  }
+});
+
+test('public catalog descriptions use natural shopper-facing language', () => {
   for (const product of publicGeneratedProducts) {
-    assert.match(product.description, /edit/i, `${product.slug} should describe the curated edit`);
-    assert.doesNotMatch(product.description, /preview|prepared for routine discovery|real cosmetic product entry/i, `${product.slug} should not read like ingest copy`);
+    assert.ok(product.description?.trim(), `${product.slug} should have a description`);
+    assert.doesNotMatch(product.description, /preview|prepared for routine discovery|real cosmetic product entry|chosen for routine fit|clear label review/i, `${product.slug} should not read like ingest copy`);
   }
 });

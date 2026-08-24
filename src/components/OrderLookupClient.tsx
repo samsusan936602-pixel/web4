@@ -54,11 +54,11 @@ export default function OrderLookupClient() {
       && String(savedOrder.email || '').toLowerCase() === draft.email.trim().toLowerCase();
     if (!matches) {
       setFoundOrder(null);
-      setMessage('No browser-saved order review matches those details.');
+      setMessage('No order matches those details.');
       return;
     }
     setFoundOrder(savedOrder);
-    setMessage('Order review found in this browser.');
+    setMessage('Order found.');
     setErrors({});
   }
 
@@ -66,8 +66,8 @@ export default function OrderLookupClient() {
     <section className="account-portal order-lookup-page">
       <div className="commerce-panel account-welcome">
         <span className="contract-label">Order lookup</span>
-        <h1>Find your order review.</h1>
-        <p>Static order lookup reads only browser-saved order reviews. No order details are sent to a server from this page.</p>
+        <h1>Find your order.</h1>
+        <p>Enter the order number and email from checkout to review order details and return options.</p>
       </div>
 
       <div className="account-panels">
@@ -84,7 +84,6 @@ export default function OrderLookupClient() {
           </label>
           {Object.values(errors).length ? <div className="form-error-list">{Object.values(errors).map((error) => <span key={error}>{error}</span>)}</div> : null}
           {message ? <p className={foundOrder ? 'form-success' : 'form-error'}>{message}</p> : null}
-          <p className="static-flow-note">No account lookup or shipment lookup is performed from this static storefront.</p>
           <button type="submit" className="primary">Look up order</button>
         </form>
 
@@ -98,11 +97,11 @@ export default function OrderLookupClient() {
                 <strong>{formatPrice(foundOrder.totals.total)}</strong>
               </div>
               <p>{foundOrder.lines.length} item{foundOrder.lines.length === 1 ? '' : 's'} saved on {new Date(foundOrder.createdAt).toLocaleDateString()}.</p>
-              <p>Status: saved in this browser. Payment and fulfillment are not active on the static storefront.</p>
+              <p>Status: {foundOrder.status || 'Order review pending'}.</p>
               <a className="secondary" href="/returns">Start a return</a>
             </div>
           ) : (
-            <p>Enter the order number and email from the checkout confirmation to view the saved review on this device.</p>
+            <p>Enter the order number and email from the checkout confirmation to view order details on this device.</p>
           )}
         </article>
       </div>

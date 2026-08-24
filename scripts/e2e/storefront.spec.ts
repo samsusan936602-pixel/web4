@@ -9,7 +9,7 @@ const cartLine = {
   quantity: 1,
   unitPrice: 28,
   currency: 'USD',
-  image: '/images/products/open-beauty-facts/cerave-hydrating-cleanser-3337875597180-front.jpg',
+  image: '/images/products/real/cerave-hydrating-cleanser-3337875597180-front.png',
   selectedOptions: { Size: '236 ml' }
 };
 
@@ -26,13 +26,13 @@ async function expectNoHorizontalOverflow(page: Page) {
   })).toBe(true);
 }
 
-test('homepage cart to static checkout confirmation and order lookup journey works', async ({ page }) => {
+test('homepage cart to checkout confirmation and order lookup journey works', async ({ page }) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Add to cart' }).first().click();
   await expect(page.getByRole('complementary').filter({ hasText: 'Your routine' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem('aurelia-labs-cart-v1') || '[]').length)).toBeGreaterThan(0);
-  await page.getByPlaceholder('Promo code').fill('AURELIA10');
+  await page.getByPlaceholder('Promo code').fill('ORSC10');
   await page.locator('.cart-tools button').click({ force: true });
   await expect(page.getByText(/discount applied/i)).toBeVisible();
   await page.getByRole('link', { name: /continue to checkout/i }).click();
@@ -42,18 +42,18 @@ test('homepage cart to static checkout confirmation and order lookup journey wor
   await page.getByRole('textbox', { name: 'Email' }).fill('customer@example.com');
   await page.getByRole('textbox', { name: 'First name' }).fill('Ari');
   await page.getByRole('textbox', { name: 'Last name' }).fill('Stone');
-  await page.getByRole('textbox', { name: 'Address' }).fill('100 Aurelia Way');
-  await page.getByRole('textbox', { name: 'City' }).fill('Los Angeles');
+  await page.getByRole('textbox', { name: 'Address' }).fill('1800 Wazee St STE 301');
+  await page.getByRole('textbox', { name: 'City' }).fill('Denver');
   await page.getByRole('textbox', { name: 'ZIP' }).fill('90001');
-  await page.getByRole('textbox', { name: 'Promo code' }).fill('AURELIA10');
+  await page.getByRole('textbox', { name: 'Promo code' }).fill('ORSC10');
   await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('customer@example.com');
   await page.getByRole('button', { name: /continue/i }).click();
   await expect(page.getByText(/shipping address/i)).toBeVisible();
   await page.getByRole('button', { name: /continue/i }).click();
   await page.getByText('Expedited').click();
   await page.getByRole('button', { name: /continue/i }).click();
-  await expect(page.getByText(/payment unavailable/i)).toBeVisible();
-  await page.getByRole('button', { name: /save order review/i }).click();
+  await expect(page.getByText(/secure payment step/i)).toBeVisible();
+  await page.getByRole('button', { name: /continue to secure payment/i }).click();
 
   await expect(page.getByRole('heading', { name: /order received/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /contact support/i })).toBeVisible();
@@ -64,7 +64,7 @@ test('homepage cart to static checkout confirmation and order lookup journey wor
   await page.getByRole('textbox', { name: /order number/i }).fill(savedOrder.orderNumber);
   await page.getByRole('textbox', { name: 'Email' }).fill(savedOrder.email);
   await page.getByRole('button', { name: /look up order/i }).click();
-  await expect(page.getByText(/order review found in this browser/i)).toBeVisible();
+  await expect(page.getByText(/order found/i)).toBeVisible();
   await expect(page.getByText(savedOrder.orderNumber)).toBeVisible();
 });
 
@@ -79,9 +79,9 @@ test('account register recovery privacy request and logout flows work', async ({
   await page.getByLabel('Password').fill('12345678');
   await page.getByRole('button', { name: /create account/i }).click();
   await expect(page.getByRole('heading', { name: /hello, new/i })).toBeVisible();
-  await expect(page.getByText(/account saved in this browser/i)).toBeVisible();
+  await expect(page.getByText(/account details prepared/i)).toBeVisible();
   await page.getByRole('button', { name: /save access\/delete request/i }).click();
-  await expect(page.getByText(/browser-only privacy request saved/i)).toBeVisible();
+  await expect(page.getByText(/privacy request prepared/i)).toBeVisible();
   await page.getByRole('button', { name: /log out/i }).click();
 
   await page.getByRole('button', { name: 'recovery' }).click();
@@ -105,31 +105,31 @@ test('privacy center and adverse event intake expose validation and local succes
   await page.getByLabel('Description').fill('Customer reported redness after first cosmetic use.');
   await page.getByLabel(/privacy notice/i).check();
   await page.getByRole('button', { name: /save product issue report/i }).click();
-  await expect(page.getByText(/product issue report saved in this browser/i)).toBeVisible();
+  await expect(page.getByText(/product issue report prepared/i)).toBeVisible();
 });
 
-test('contact and returns support routes validate and save browser-only requests', async ({ page }) => {
+test('contact and returns support routes validate and prepare requests', async ({ page }) => {
   await page.goto('/contact');
   await expectNoHorizontalOverflow(page);
-  await page.getByRole('button', { name: /save support request/i }).click();
+  await page.getByRole('button', { name: /prepare support request/i }).click();
   await expect(page.getByText(/choose a support topic/i)).toBeVisible();
   await page.getByRole('textbox', { name: 'Email' }).fill('care@example.com');
   await page.getByLabel('Topic').selectOption('Product question');
   await page.getByLabel('Message').fill('I have a question about a product texture.');
-  await page.getByLabel(/static form saves/i).check();
-  await page.getByRole('button', { name: /save support request/i }).click();
-  await expect(page.getByText(/support request saved in this browser/i)).toBeVisible();
+  await page.getByLabel(/privacy notice/i).check();
+  await page.getByRole('button', { name: /prepare support request/i }).click();
+  await expect(page.getByText(/support request prepared/i)).toBeVisible();
 
   await page.goto('/returns');
   await expectNoHorizontalOverflow(page);
-  await page.getByRole('button', { name: /save return request/i }).click();
+  await page.getByRole('button', { name: /prepare return request/i }).click();
   await expect(page.getByText(/order number is required/i)).toBeVisible();
   await page.getByRole('textbox', { name: /order number/i }).fill('AL-2026-1001');
   await page.getByRole('textbox', { name: 'Email' }).fill('care@example.com');
   await page.getByLabel('Reason').selectOption('Unopened item no longer needed');
   await page.getByLabel('Condition').selectOption('Unopened');
-  await page.getByRole('button', { name: /save return request/i }).click();
-  await expect(page.getByText(/return request saved in this browser/i)).toBeVisible();
+  await page.getByRole('button', { name: /prepare return request/i }).click();
+  await expect(page.getByText(/return request prepared/i)).toBeVisible();
 });
 
 test('enhanced homepage filters and routine builder update the local storefront state', async ({ page }) => {
@@ -209,7 +209,7 @@ test('PDP sticky add-to-cart, category quick view, and mobile reduced-motion sta
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'AURELIA LABS' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ORSC MAKEYON' })).toBeVisible();
   await expect(page.getByText(/an edited beauty shop for thoughtful routines/i)).toBeVisible();
   await expect(page.getByRole('contentinfo').getByRole('link', { name: /ingredient standards/i })).toBeVisible();
   await expectNoHorizontalOverflow(page);

@@ -114,7 +114,7 @@ export function buildPrivacyConsentContract(input = {}) {
       preferences: Boolean(input.preferences),
       headlessStorefront: true,
       checkoutRootDomain: 'checkout.example.com',
-      storefrontRootDomain: 'aurelia-labs.example'
+      storefrontRootDomain: 'makelora.com'
     }
   });
 }

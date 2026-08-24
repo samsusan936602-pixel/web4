@@ -210,7 +210,7 @@ export function normalizeOpenBeautyFactsProduct(raw, options = {}) {
     description: `${fullTitle} is selected for the ${category.toLowerCase()} edit using public label data, routine fit, and skin-feel signals.`,
     category,
     subcategory: defaults.subcategory,
-    collection: 'Aurelia Beauty Edit',
+    collection: 'ORSC MAKEYON Beauty Edit',
     skinType: ['all skin types'],
     concern: defaults.concerns,
     format,
@@ -274,7 +274,7 @@ export function normalizeOpenBeautyFactsProduct(raw, options = {}) {
       barcode: code,
       labelCompleteness: clean(raw.completeness) || 'not specified'
     },
-    seoTitle: `${fullTitle} | Aurelia Labs`,
+    seoTitle: `${fullTitle} | ORSC MAKEYON`,
     seoDescription: `${fullTitle} with public label data, ingredient details, and real product imagery.`,
     sourceUrl: source.productUrl,
     sourceDomain: 'world.openbeautyfacts.org',

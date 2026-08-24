@@ -16,7 +16,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     legalName: brand.legalName,
     url: siteUrl,
     logo: absoluteUrl('/images/hero-clinical.png'),
-    areaServed: brand.market
+    areaServed: brand.market,
+    telephone: brand.phoneNumber,
+    address: {
+      '@type': 'PostalAddress',
+      ...brand.legalAddress
+    }
   };
   const websiteJsonLd = {
     '@context': 'https://schema.org',
