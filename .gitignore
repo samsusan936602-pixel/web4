@@ -7,3 +7,9 @@ tmp/
 .DS_Store
 *.tsbuildinfo
 .superpowers/
+
+# Local build, test, browser, and deployment artifacts
+/output/
+/test-results/
+/.playwright-cli/
+*.tgz
