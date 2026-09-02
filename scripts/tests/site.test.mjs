@@ -82,3 +82,15 @@ test('checkout does not include Stripe code or payment requests', () => {
   }
   assert.equal(existsSync('src/lib/stripe.ts'), false);
 });
+
+test('ASV scan deployment templates bind the app locally and return direct 410 probe responses', () => {
+  const service = readFileSync('deploy/aliyun/makelora.service', 'utf8');
+  const scanConfig = readFileSync('deploy/aliyun/makelora-scan.nginx.conf', 'utf8');
+
+  assert.ok(service.includes('ExecStart=/usr/local/bin/npm run start -- -H 127.0.0.1 -p 3002'));
+  assert.ok(scanConfig.includes('server_name scan.makelora.com;'));
+  assert.ok(scanConfig.includes('proxy_pass http://127.0.0.1:3002;'));
+  for (const probePath of ['/member.php', '/newreply.php', '/editpost.php']) {
+    assert.ok(scanConfig.includes(`location = ${probePath} { return 410; }`));
+  }
+});

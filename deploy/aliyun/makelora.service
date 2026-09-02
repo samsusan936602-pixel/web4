@@ -7,7 +7,7 @@ Type=simple
 User=root
 WorkingDirectory=/var/www/makelora
 EnvironmentFile=-/var/www/makelora/.env.production
-ExecStart=/usr/local/bin/npm run start -- -p 3002
+ExecStart=/usr/local/bin/npm run start -- -H 127.0.0.1 -p 3002
 Restart=always
 RestartSec=5
 
