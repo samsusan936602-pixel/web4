@@ -5,12 +5,11 @@ const nextConfig = {
     const devScriptSource = process.env.NODE_ENV === 'production' ? "'self' 'unsafe-inline'" : "'self' 'unsafe-inline' 'unsafe-eval'";
     const csp = [
       "default-src 'self'",
-      `script-src ${devScriptSource} https://js.stripe.com`,
+      `script-src ${devScriptSource}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.stripe.com",
-      "frame-src https://*.stripe.com",
+      "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'"

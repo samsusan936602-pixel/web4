@@ -265,14 +265,24 @@
   min-width: 0;
 }
 
-.stripe-checkout-shell {
-  min-height: 520px;
+.checkout-payment-unavailable {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
   margin-top: 1.25rem;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
 }
 
-.stripe-checkout-shell iframe {
-  border: 0;
-  width: 100%;
+.checkout-payment-unavailable svg {
+  flex: 0 0 auto;
+}
+
+.checkout-payment-unavailable p {
+  margin: 6px 0 14px;
+  color: var(--muted);
 }
 
 .checkout-main {

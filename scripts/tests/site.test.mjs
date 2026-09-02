@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { categoryLandings, policies, products } from '../../src/lib/catalog.mjs';
 import { guides, ingredientGlossary } from '../../src/lib/content.mjs';
@@ -69,4 +69,16 @@ test('storefront product count copy is derived from the current catalog', () => 
   const storefrontClient = readFileSync('src/components/StorefrontClient.tsx', 'utf8');
   assert.equal(storefrontClient.includes('150 products'), false);
   assert.ok(storefrontClient.includes('{products.length} products'));
+});
+
+test('checkout does not include Stripe code or payment requests', () => {
+  const checkout = readFileSync('src/components/CheckoutClient.tsx', 'utf8');
+  const config = readFileSync('next.config.js', 'utf8');
+  const source = `${checkout}\n${config}`.toLowerCase();
+
+  assert.equal(source.includes('stripe'), false);
+  for (const route of ['checkout', 'session', 'webhook']) {
+    assert.equal(existsSync(`src/app/api/stripe/${route}/route.ts`), false);
+  }
+  assert.equal(existsSync('src/lib/stripe.ts'), false);
 });
